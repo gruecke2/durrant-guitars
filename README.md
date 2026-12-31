@@ -33,7 +33,9 @@ Under `bun dev`, Keystatic saves to files on your computer. On the live site it 
 | `src/content.config.ts` | Content validation |
 | `src/lib/cmsImages.ts` | Drops missing or unsupported photos so they can't break a build |
 | `src/lib/inventory.ts` | Buy Now and Inquire links, matching guitars to models |
-| `src/data/buildTiers.ts` | Build tier prices and what each includes |
+| `src/data/buildTiers.ts` | Turns the build tiers from Keystatic into what pages show |
+
+Never import a photo from a Keystatic-managed folder (`catalog`, `available`, `gallery`, `testimonials`, `workshop`, `blog` under `src/assets/images/site/`) directly in a page. Keystatic moves and renames photos when an entry is saved, which would break the build. Copy it elsewhere first, as `home/` does.
 
 Guitar pages are at `/available/<file name>`. Keystatic creates the file name from the guitar's name. Don't add a `slug` field to those entries: Astro would use it as the entry's ID, and two guitars with the same slug would become one.
 

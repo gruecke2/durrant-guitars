@@ -11,9 +11,14 @@ const catalog = defineCollection({
         style: z.string(),
         tagline: z.string(),
         description: z.string(),
-        /** Legacy field; public catalog uses the shared tier ladder. */
-        startingPrice: z.number().optional(),
-        /** Optional model notes; tier includes are rendered from `src/data/buildTiers.ts`. */
+        /** Empty means the shared tiers in `src/content/build-tiers.json`. */
+        tiers: z.array(z.object({
+            name: z.string(),
+            price: z.number(),
+            includesPrevious: z.boolean().optional(),
+            includes: z.string().optional(),
+        })).default([]),
+        /** Optional notes for reference; not shown on the site. */
         specs: z.record(z.string(), z.string()).optional(),
         images: cmsImages(image, 'src/content/catalog'),
     }),

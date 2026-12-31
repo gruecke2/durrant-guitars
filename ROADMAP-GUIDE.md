@@ -14,7 +14,7 @@ The site side is done: guitar pages, Buy Now, and a thank-you page. Steps are in
 - [ ] Replace the placeholder links on the two sold guitars, or clear them
 
 ### Content
-- [ ] Move build tier prices and lists into Keystatic so Tom can edit them
+- [ ] Tom: review each model's build tiers. They all started with the same list, so the semi-hollow Charlatan says "Solid body" in Tier 1
 - [ ] Check the catalog specs against the real models
 - [ ] Bring in the remaining photos from Google Drive
 

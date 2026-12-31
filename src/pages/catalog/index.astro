@@ -3,10 +3,9 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
 import PhotoPlaceholder from "../../components/PhotoPlaceholder.astro";
-import { BUILD_TIERS, formatTierPrice } from "../../data/buildTiers";
+import { tiersFor } from "../../data/buildTiers";
 
 const catalog = await getCollection("catalog");
-const tierOneDisplay = formatTierPrice(BUILD_TIERS[0].price);
 ---
 
 <Layout
@@ -72,7 +71,7 @@ const tierOneDisplay = formatTierPrice(BUILD_TIERS[0].price);
                                             Starts at
                                         </span>
                                         <span class="text-xl text-white font-medium">
-                                            {tierOneDisplay}
+                                            {tiersFor(model)[0]?.priceFormatted}
                                         </span>
                                     </div>
                                     <a

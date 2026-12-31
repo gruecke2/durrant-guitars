@@ -1,11 +1,16 @@
 ---
-import {
-    BUILD_TIERS,
-    formatTierPrice,
-    type BuildTierSlug,
-} from '../data/buildTiers';
+import type { BuildTier } from '../data/buildTiers';
 
 interface Props {
+    /** Tiers to show first */
+    tiers: BuildTier[];
+    /**
+     * Follow a model `<select>` on the page: when it changes, switch to that
+     * model's tiers. Keys match the chosen option's `data-catalog-slug`;
+     * anything else goes back to `tiers`.
+     */
+    modelSelectId?: string;
+    tiersByModel?: Record<string, BuildTier[]>;
     /** Prefix for generated element ids (must be unique per page) */
     idPrefix: string;
     /** If set, “Start your build” includes `model=` in the query string */
@@ -41,6 +46,9 @@ interface Props {
 }
 
 const {
+    tiers,
+    modelSelectId,
+    tiersByModel = {},
     idPrefix,
     modelSlug,
     buildPath = '/create-yours',
@@ -64,14 +72,7 @@ const defaultSpecsId = `${idPrefix}-tier-specs`;
 const specsUlId = specsUlIdProp ?? (showSpecsList ? defaultSpecsId : '');
 const useExternalBuildLink = Boolean(externalBuildLinkId);
 
-const tierClientData = BUILD_TIERS.map((t) => ({
-    slug: t.slug as BuildTierSlug,
-    label: t.label,
-    headline: t.headline,
-    price: t.price,
-    priceFormatted: formatTierPrice(t.price),
-    bullets: t.additions,
-}));
+const first = tiers[0];
 ---
 
 <div class:list={['build-tier-picker', wrapperClass]} data-tier-picker={idPrefix}>
@@ -89,9 +90,9 @@ const tierClientData = BUILD_TIERS.map((t) => ({
             aria-describedby={`${priceId}-live`}
         >
             {
-                BUILD_TIERS.map((t) => (
+                tiers.map((t) => (
                     <option value={t.slug}>
-                        {t.headline} — {formatTierPrice(t.price)}
+                        {t.headline} — {t.priceFormatted}
                     </option>
                 ))
             }
@@ -106,7 +107,7 @@ const tierClientData = BUILD_TIERS.map((t) => ({
             aria-live="polite"
             aria-atomic="true"
         >
-            {formatTierPrice(BUILD_TIERS[0].price)}
+            {first?.priceFormatted}
         </span>
         <span id={`${priceId}-live`} class="sr-only">
             Updates when build tier changes
@@ -114,7 +115,7 @@ const tierClientData = BUILD_TIERS.map((t) => ({
         {
             showTierHeadline && (
                 <span id={tierNameId} class="text-sm text-gray-400 font-light">
-                    {BUILD_TIERS[0].headline}
+                    {first?.headline}
                 </span>
             )
         }
@@ -124,7 +125,7 @@ const tierClientData = BUILD_TIERS.map((t) => ({
         showBuildLink && !useExternalBuildLink && (
             <a
                 id={buildLinkId}
-                href={`${buildPath}?${modelSlug ? `model=${encodeURIComponent(modelSlug)}&` : ''}tier=${BUILD_TIERS[0].slug}`}
+                href={`${buildPath}?${modelSlug ? `model=${encodeURIComponent(modelSlug)}&` : ''}tier=${first?.slug ?? ''}`}
                 class="btn btn-accent text-xs uppercase tracking-widest mt-4 text-center"
             >
                 Start Your Build
@@ -144,7 +145,7 @@ const tierClientData = BUILD_TIERS.map((t) => ({
                     id={defaultSpecsId}
                     class="space-y-3 text-sm text-gray-200 leading-relaxed font-light list-disc pl-4"
                 >
-                    {BUILD_TIERS[0].additions.map((line) => <li>{line}</li>)}
+                    {first?.bullets.map((line) => <li>{line}</li>)}
                 </ul>
             </div>
         )
@@ -153,7 +154,9 @@ const tierClientData = BUILD_TIERS.map((t) => ({
 
 <script
     define:vars={{
-        tierClientData,
+        defaultTiers: tiers,
+        tiersByModel,
+        modelSelectId,
         selectId,
         priceId,
         tierNameId,
@@ -168,6 +171,8 @@ const tierClientData = BUILD_TIERS.map((t) => ({
         summaryInputId,
     }}
 >
+    let tierClientData = defaultTiers;
+
     function buildTierHref(tierSlug) {
         const q = new URLSearchParams();
         if (modelSlug) q.set('model', modelSlug);
@@ -217,16 +222,38 @@ const tierClientData = BUILD_TIERS.map((t) => ({
 
     const select = document.getElementById(selectId);
     if (select) {
-        const params = new URLSearchParams(window.location.search);
-        const tierSlug = params.get('tier');
-        let startIdx = tierClientData.findIndex((t) => t.slug === tierSlug);
-        if (startIdx === -1) startIdx = 0;
-        select.value = tierClientData[startIdx].slug;
+        // The tier the visitor wants, from the link or their own choice. Kept when
+        // the model changes, as long as the new model has a tier by that name.
+        let wantedSlug = new URLSearchParams(window.location.search).get('tier');
+
+        function showWantedTier() {
+            const found = tierClientData.findIndex((t) => t.slug === wantedSlug);
+            const idx = found === -1 ? 0 : found;
+            select.selectedIndex = idx;
+            syncFromTierIndex(idx);
+        }
 
         select.addEventListener('change', () => {
-            const idx = tierClientData.findIndex((t) => t.slug === select.value);
-            syncFromTierIndex(idx === -1 ? 0 : idx);
+            wantedSlug = select.value;
+            syncFromTierIndex(select.selectedIndex);
         });
-        syncFromTierIndex(startIdx);
+
+        const modelSelect = modelSelectId && document.getElementById(modelSelectId);
+        if (modelSelect) {
+            const followModel = () => {
+                const slug = modelSelect.selectedOptions[0]?.dataset.catalogSlug;
+                tierClientData = tiersByModel[slug] ?? defaultTiers;
+                select.replaceChildren(
+                    ...tierClientData.map((t) => new Option(`${t.headline} — ${t.priceFormatted}`, t.slug)),
+                );
+                showWantedTier();
+            };
+            modelSelect.addEventListener('change', followModel);
+            // After a reset, wait for the browser to clear the fields first
+            modelSelect.form?.addEventListener('reset', () => setTimeout(followModel));
+            followModel();
+        } else {
+            showWantedTier();
+        }
     }
 </script>

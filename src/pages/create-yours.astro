@@ -1,6 +1,13 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import BuildTierPicker from "../components/BuildTierPicker.astro";
+import { getCollection } from "astro:content";
+import { SHARED_TIERS, tiersFor } from "../data/buildTiers";
+
+const models = (await getCollection("catalog")).sort((a, b) =>
+    a.data.name.localeCompare(b.data.name),
+);
+const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor(m)]));
 ---
 
 <Layout
@@ -119,37 +126,11 @@ import BuildTierPicker from "../components/BuildTierPicker.astro";
                                     <option value="" disabled selected
                                         >Select a model...</option
                                     >
-                                    <option
-                                        value="Charlatan"
-                                        data-catalog-slug="charlatan"
-                                        >The Charlatan (Semi-hollow)</option
-                                    >
-                                    <option
-                                        value="Con Artist"
-                                        data-catalog-slug="con-artist"
-                                        >The Con Artist (Single Cut)</option
-                                    >
-
-                                    <option
-                                        value="Grifter"
-                                        data-catalog-slug="grifter"
-                                        >The Grifter (Tele Style)</option
-                                    >
-                                    <option
-                                        value="Heathen"
-                                        data-catalog-slug="heathen"
-                                        >The Heathen (Double Cut)</option
-                                    >
-                                    <option
-                                        value="Swindler"
-                                        data-catalog-slug="swindler"
-                                        >The Swindler (S-Style)</option
-                                    >
-                                    <option
-                                        value="Racketeer"
-                                        data-catalog-slug="racketeer"
-                                        >The Racketeer (Offset)</option
-                                    >
+                                    {models.map((m) => (
+                                        <option value={m.data.name} data-catalog-slug={m.data.slug}>
+                                            The {m.data.name} ({m.data.style})
+                                        </option>
+                                    ))}
                                     <option value="Other"
                                         >Other / Fully Custom</option
                                     >
@@ -166,6 +147,9 @@ import BuildTierPicker from "../components/BuildTierPicker.astro";
                             <div>
                                 <BuildTierPicker
                                     idPrefix="commission"
+                                    tiers={SHARED_TIERS}
+                                    tiersByModel={tiersByModel}
+                                    modelSelectId="baseModel"
                                     showBuildLink={false}
                                     selectName="buildTier"
                                     summaryInputId="buildTierSummary"
@@ -291,6 +275,7 @@ import BuildTierPicker from "../components/BuildTierPicker.astro";
 
                 if (match?.value) {
                     select.value = match.value;
+                    select.dispatchEvent(new Event("change")); // update the tiers
                 }
             }
         }

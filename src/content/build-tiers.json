@@ -1,0 +1,28 @@
+{
+  "tiers": [
+    {
+      "name": "Justifiable",
+      "price": 2500,
+      "includesPrevious": false,
+      "includes": "Bolt-on neck\n1-piece neck\nFlat scoop headstock (Fender style)\nUnfinished or matte/satin finished fretboard wood\nDot fretboard inlays\nStandard nickel/silver frets\n22 frets\n24.75″ (Gibson) or 25.5″ (Fender) scale length\nSolid body — any pre-existing silhouette\nSingle-color paint\nSingle-color or simple burst dye\nMatte/satin finish\nTune-o-matic, hardtail, or Tele-style bridge\nStandard volume, tone, and switch circuit"
+    },
+    {
+      "name": "Questionable",
+      "price": 3300,
+      "includesPrevious": true,
+      "includes": "Set neck\nLaminate neck\nAngled headstock\nGloss finished fretboard wood\nCustom fretboard inlays\nStainless steel or gold frets\n24 frets\nAny custom scale length\n1-ply plastic neck and body binding\nChambered body\n¼″ drop top\nFabric top\nGloss finish\nStrat-style tremolo or Bigsby bridge\nCustom circuitry"
+    },
+    {
+      "name": "Irresponsible",
+      "price": 4500,
+      "includesPrevious": true,
+      "includes": "Through neck\nCompound radius\nMultiple-ply binding\nWood binding\nCustom body shape\nSemi-hollow body\n¾″ carved top\nFloyd Rose bridge"
+    },
+    {
+      "name": "Fuck You Money",
+      "price": 5500,
+      "includesPrevious": false,
+      "includes": "Anything — one-of-a-kind ideas, wild materials, experimental layouts; scope and final pricing are quoted together."
+    }
+  ]
+}

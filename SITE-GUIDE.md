@@ -16,14 +16,15 @@ If a change breaks something, the old version of the site stays up. Text Garret.
 | Section | What it controls |
 |---|---|
 | **Available Inventory** | Guitars for sale and recently sold |
-| **Catalog Models** | The model lineup: Grifter, Racketeer, Con Artist, etc. |
+| **Catalog Models** | The model lineup: Grifter, Racketeer, Con Artist, etc., and each one's build tiers |
 | **Gallery** | Featured past builds |
 | **Workshop Photos** | The photo grid at the bottom of the Gallery page |
 | **Testimonials** | Customer quotes on the home page |
 | **Blog Posts** | The blog (its menu link is currently hidden) |
 | **Navigation Links** | The menu at the top of the site |
+| **Build Tiers (shared)** | Tiers for "Other / Fully Custom", and for models with none of their own |
 
-Ask Garret to change these: build tier prices and what each tier includes, the text on the Home, About and Contact pages, and the custom build form.
+Ask Garret to change the text on the Home, About and Contact pages, or the questions on the custom build form.
 
 ## Photos
 
@@ -40,6 +41,17 @@ Ask Garret to change these: build tier prices and what each tier includes, the t
 4. Save.
 
 Without a Stripe link, the guitar shows an **Inquire** button that opens the contact form with the guitar's name filled in. To show **Buy Now**, add a Stripe link.
+
+## Build tiers and prices
+
+Each model has its own tiers. Open **Catalog Models**, pick the model, and find **Build tiers**. Open a tier to change its:
+
+- **Name.** Type just the name. "Tier 1", "Tier 2" and so on are added from the order, and you can drag tiers to reorder them.
+- **Starts at** price. Tier 1's price is also the one shown on the Models page.
+- **"Everything in (previous tier), plus:"** Tick this to start the list with that line. It always uses the previous tier's current name.
+- **What's included**, one item per line.
+
+Changing one model doesn't change the others. For a price change across the board, edit each model, then **Build Tiers (shared)**.
 
 ## Selling with Stripe
 

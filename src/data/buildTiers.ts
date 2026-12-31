@@ -1,108 +1,47 @@
-/**
- * Public build tier ladder — shared by catalog pages, hero CTA, and commission form.
- * Tier 4 is quoted as “anything”; we still show a floor price for consistency in the UI.
- */
+import sharedTiers from '../content/build-tiers.json';
 
-export type BuildTierSlug =
-    | 'justifiable'
-    | 'questionable'
-    | 'irresponsible'
-    | 'fuck-you-money';
-
-export interface BuildTier {
-    slug: BuildTierSlug;
-    /** Short label for selects and emails */
-    label: string;
-    /** Full line shown on the catalog detail card */
-    headline: string;
-    /** Shown as “starts at” in the UI */
+/** A tier as edited in Keystatic. */
+export interface TierInput {
+    name: string;
     price: number;
-    /** Bullets shown for this tier. Lower tiers are covered by an “Everything in …, plus:” line. */
-    additions: readonly string[];
+    /** Start the list with “Everything in <previous tier>, plus:” */
+    includesPrevious?: boolean;
+    /** One item per line */
+    includes?: string;
 }
 
-export const BUILD_TIERS: readonly BuildTier[] = [
-    {
-        slug: 'justifiable',
-        label: 'Justifiable',
-        headline: 'Tier 1 — Justifiable',
-        price: 2500,
-        additions: [
-            'Bolt-on neck',
-            '1-piece neck',
-            'Flat scoop headstock (Fender style)',
-            'Unfinished or matte/satin finished fretboard wood',
-            'Dot fretboard inlays',
-            'Standard nickel/silver frets',
-            '22 frets',
-            '24.75″ (Gibson) or 25.5″ (Fender) scale length',
-            'Solid body — any pre-existing silhouette',
-            'Single-color paint',
-            'Single-color or simple burst dye',
-            'Matte/satin finish',
-            'Tune-o-matic, hardtail, or Tele-style bridge',
-            'Standard volume, tone, and switch circuit',
-        ],
-    },
-    {
-        slug: 'questionable',
-        label: 'Questionable',
-        headline: 'Tier 2 — Questionable',
-        price: 3300,
-        additions: [
-            'Everything in Justifiable, plus:',
-            'Set neck',
-            'Laminate neck',
-            'Angled headstock',
-            'Gloss finished fretboard wood',
-            'Custom fretboard inlays',
-            'Stainless steel or gold frets',
-            '24 frets',
-            'Any custom scale length',
-            '1-ply plastic neck and body binding',
-            'Chambered body',
-            '¼″ drop top',
-            'Fabric top',
-            'Gloss finish',
-            'Strat-style tremolo or Bigsby bridge',
-            'Custom circuitry',
-        ],
-    },
-    {
-        slug: 'irresponsible',
-        label: 'Irresponsible',
-        headline: 'Tier 3 — Irresponsible',
-        price: 4500,
-        additions: [
-            'Everything in Questionable, plus:',
-            'Through neck',
-            'Compound radius',
-            'Multiple-ply binding',
-            'Wood binding',
-            'Custom body shape',
-            'Semi-hollow body',
-            '¾″ carved top',
-            'Floyd Rose bridge',
-        ],
-    },
-    {
-        slug: 'fuck-you-money',
-        label: 'Fuck You Money',
-        headline: 'Tier 4 — Fuck You Money',
-        price: 5500,
-        additions: [
-            'Anything — one-of-a-kind ideas, wild materials, experimental layouts; scope and final pricing are quoted together.',
-        ],
-    },
-] as const;
-
-export function tierIndexFromSlug(slug: string | null | undefined): number {
-    if (!slug) return 0;
-    const normalized = slug.toLowerCase().trim();
-    const idx = BUILD_TIERS.findIndex((t) => t.slug === normalized);
-    return idx === -1 ? 0 : idx;
+/** A tier ready to display. */
+export interface BuildTier {
+    /** Used in links, e.g. /create-yours?tier=questionable */
+    slug: string;
+    headline: string;
+    priceFormatted: string;
+    bullets: string[];
 }
 
-export function formatTierPrice(price: number): string {
-    return `$${price.toLocaleString('en-US')}`;
+function toDisplay(tiers: readonly TierInput[]): BuildTier[] {
+    const used = new Set<string>();
+    return tiers.map((tier, i) => {
+        let slug = tier.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (!slug || used.has(slug)) slug = `tier-${i + 1}`;
+        used.add(slug);
+
+        const items = (tier.includes ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+        if (tier.includesPrevious && i > 0) items.unshift(`Everything in ${tiers[i - 1].name}, plus:`);
+
+        return {
+            slug,
+            headline: `Tier ${i + 1} — ${tier.name}`,
+            priceFormatted: `$${tier.price.toLocaleString('en-US')}`,
+            bullets: items,
+        };
+    });
+}
+
+/** Tiers for “Other / Fully Custom”, and for models without their own. */
+export const SHARED_TIERS = toDisplay(sharedTiers.tiers);
+
+/** A model's own tiers, or the shared ones if it has none. */
+export function tiersFor(model: { data: { tiers: readonly TierInput[] } }): BuildTier[] {
+    return model.data.tiers.length > 0 ? toDisplay(model.data.tiers) : SHARED_TIERS;
 }

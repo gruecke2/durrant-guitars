@@ -1,5 +1,20 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
+const tiersField = (description: string) =>
+    fields.array(
+        fields.object({
+            name: fields.text({ label: 'Tier name', description: 'Just the name. "Tier 1", "Tier 2" and so on are added from the order.', validation: { isRequired: true } }),
+            price: fields.integer({ label: 'Starts at ($)', validation: { isRequired: true, min: 0 } }),
+            includesPrevious: fields.checkbox({ label: 'Start the list with "Everything in (previous tier), plus:"', defaultValue: false }),
+            includes: fields.text({ label: "What's included", description: 'One item per line.', multiline: true }),
+        }),
+        {
+            label: 'Build tiers',
+            description,
+            itemLabel: (props) => `${props.fields.name.value || 'New tier'} — $${(props.fields.price.value ?? 0).toLocaleString('en-US')}`,
+        },
+    );
+
 export default config({
     // Live site: saves are commits to GitHub, which Vercel then publishes.
     // `bun dev`: saves are plain files on this computer.
@@ -20,11 +35,7 @@ export default config({
                 style: fields.text({ label: 'Style (e.g. Tele, Offset, Single Cut)', validation: { isRequired: true } }),
                 tagline: fields.text({ label: 'Tagline', validation: { isRequired: true } }),
                 description: fields.text({ label: 'Description', multiline: true, validation: { isRequired: true } }),
-                startingPrice: fields.integer({
-                    label: 'Reference starting price ($) — legacy',
-                    description: 'Optional. The live site uses the public build tier ladder (Tier 1 starts at $2,500).',
-                    validation: { isRequired: false },
-                }),
+                tiers: tiersField('Prices and what each tier includes, for this model only. Drag to reorder. Remove them all to use the shared Build Tiers.'),
                 specs: fields.object({
                     body: fields.text({ label: 'Body', validation: { isRequired: false } }),
                     neck: fields.text({ label: 'Neck', validation: { isRequired: false } }),
@@ -33,7 +44,7 @@ export default config({
                     bridge: fields.text({ label: 'Bridge', validation: { isRequired: false } }),
                 }, {
                     label: 'Model notes (optional)',
-                    description: 'Optional notes for your reference. Catalog pages show tier includes from site config.',
+                    description: 'For your reference only. These are not shown on the site.',
                 }),
                 images: fields.array(
                     fields.image({
@@ -183,6 +194,16 @@ export default config({
     },
 
     singletons: {
+        // ─── Shared Build Tiers ───────────────────────────────────────
+        buildTiers: singleton({
+            label: 'Build Tiers (shared)',
+            path: 'src/content/build-tiers',
+            format: { data: 'json' },
+            schema: {
+                tiers: tiersField('Used for "Other / Fully Custom" on the build form, and for any model with no tiers of its own. To change one model, edit it in Catalog Models.'),
+            },
+        }),
+
         // ─── Navigation Links ─────────────────────────────────────────
         navLinks: singleton({
             label: 'Navigation Links',

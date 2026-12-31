@@ -3,7 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import PhotoCarousel from "../../components/PhotoCarousel.astro";
 import BuildTierPicker from "../../components/BuildTierPicker.astro";
-import { BUILD_TIERS } from "../../data/buildTiers";
+import { tiersFor } from "../../data/buildTiers";
 
 export async function getStaticPaths() {
     const catalog = await getCollection("catalog");
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { model } = Astro.props;
+const tiers = tiersFor(model);
 ---
 
 <Layout
@@ -50,6 +51,7 @@ const { model } = Astro.props;
                     >
                         <div class="absolute top-0 left-0 w-full h-[2px] bg-accent"></div>
                         <BuildTierPicker
+                            tiers={tiers}
                             idPrefix="catalog-model"
                             modelSlug={model.data.slug}
                             specsUlId="catalog-model-tier-specs"
@@ -90,7 +92,7 @@ const { model } = Astro.props;
                                 id="catalog-model-tier-specs"
                                 class="space-y-3 text-sm text-gray-200 leading-relaxed font-light list-disc pl-4"
                             >
-                                {BUILD_TIERS[0].additions.map((line) => <li>{line}</li>)}
+                                {tiers[0]?.bullets.map((line) => <li>{line}</li>)}
                             </ul>
                         </div>
                     </div>
