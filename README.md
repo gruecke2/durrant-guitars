@@ -46,7 +46,7 @@ Guitar pages are at `/available/<file name>`. Keystatic creates the file name fr
 - **GitHub App**: "Durrant Guitars Keystatic", which handles the Keystatic login. It must stay **public** so that people other than its owner can log in, and installed on this repo. Editors need write access to the repo.
 - **Vercel environment variables (Production)**: `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
 - **Stripe**: Payment Links only. No keys or code.
-- **Resend**: sends the contact and custom build emails, to Tom and to the customer, from `src/pages/api/inquiry.ts`. Templates are in `src/lib/email/`. Needs `RESEND_API_KEY`, `INQUIRY_FROM_EMAIL` and `INQUIRY_TO_EMAIL` in Vercel (see `.env.example`) and durrantguitars.com verified in Resend.
+- **Resend**: sends the contact and custom build emails, to Tom and to the customer, from `src/pages/api/inquiry.ts`. Templates are in `src/lib/email/`. Needs `RESEND_API_KEY`, `INQUIRY_FROM_EMAIL` and `INQUIRY_TO_EMAIL` in Vercel (see `.env.example`) and durrantguitars.com verified in Resend. A Vercel Firewall rule ("Inquiry form rate limit") allows 5 requests per 10 minutes. It's set in Vercel, not in this repo.
 - **DNS**: managed at Squarespace. The bare domain redirects to `www`.
 
 Keep Astro at 6.4 or newer. Older 6.x versions made `/keystatic` load as a blank page in production.

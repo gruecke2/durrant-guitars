@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { getImage } from "astro:assets";
+import defaultShareImage from "../assets/images/site/home/grifter.jpg";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 
@@ -8,13 +10,21 @@ interface Props {
     description?: string;
     /** Keep the page out of search results */
     noindex?: boolean;
+    /** Photo shown when the page is shared. Defaults to a Grifter. */
+    image?: ImageMetadata;
 }
 
 const {
     title,
     description = "Premium custom guitars handcrafted to your exact specifications.",
     noindex = false,
+    image,
 } = Astro.props;
+
+const fullTitle = `${title} | Durrant Guitars`;
+const shareImage = image
+    ? await getImage({ src: image, width: Math.min(image.width, 1200), format: "jpg" })
+    : await getImage({ src: defaultShareImage, width: 1200, height: 630, fit: "cover", format: "jpg" });
 ---
 
 <!doctype html>
@@ -26,7 +36,16 @@ const {
         <meta name="generator" content={Astro.generator} />
         <meta name="description" content={description} />
         {noindex && <meta name="robots" content="noindex" />}
-        <title>{title} | Durrant Guitars</title>
+        <title>{fullTitle}</title>
+
+        <!-- Previews for links shared in texts and on social media -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Durrant Guitars" />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+        <meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
+        <meta name="twitter:card" content="summary_large_image" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

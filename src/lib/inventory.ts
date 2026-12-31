@@ -5,10 +5,15 @@ type Model = CollectionEntry<'catalog'>;
 
 const simplify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-/** The catalog model a guitar is based on. Accepts "Con Artist", "con-artist", etc. */
-export function catalogModel(guitar: Guitar, catalog: Model[]) {
-    const wanted = simplify(guitar.data.model);
+/** The catalog model with this name, if there is one. Accepts "Con Artist", "con-artist", etc. */
+export function findModel(name: string, catalog: Model[]) {
+    const wanted = simplify(name);
     return catalog.find((m) => simplify(m.data.name) === wanted || simplify(m.data.slug) === wanted);
+}
+
+/** The catalog model a guitar is based on */
+export function catalogModel(guitar: Guitar, catalog: Model[]) {
+    return findModel(guitar.data.model, catalog);
 }
 
 export function modelName(guitar: Guitar, catalog: Model[]) {

@@ -18,8 +18,9 @@ const tiers = tiersFor(model);
 ---
 
 <Layout
-    title={`${model.data.name} | Durrant Guitars`}
+    title={model.data.name}
     description={model.data.description}
+    image={model.data.images[0]}
 >
     <div class="bg-background pt-32 pb-20">
         <div class="container mx-auto px-4 max-w-6xl">

@@ -20,14 +20,6 @@ The site side is done: guitar pages, Buy Now, and a thank-you page. A full test 
 - [ ] Check the catalog specs against the real models
 - [ ] Bring in the remaining photos from Google Drive
 
-### Forms
-- [ ] Spam protection on the contact and custom build forms (captcha is turned off)
-
-### Search and sharing
-- [ ] Fix page titles that say "Durrant Guitars" twice
-- [ ] Add a sitemap and `robots.txt`
-- [ ] Add preview images for links shared on social media
-
 ### Hosting
 - [ ] Check whether Vercel's Hobby plan allows a site that sells things
 

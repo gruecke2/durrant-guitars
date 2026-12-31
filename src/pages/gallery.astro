@@ -4,9 +4,11 @@ import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
 import workshopData from '../content/workshop-photos.json';
 import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import { findModel } from '../lib/inventory';
 
 // Fetch gallery builds
 const builds = await getCollection('gallery');
+const catalog = await getCollection('catalog');
 
 // Sort by date descending
 const sortedBuilds = builds.sort((a, b) => {
@@ -43,7 +45,7 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
 });
 ---
 
-<Layout title="Gallery | Durrant Guitars" description="View our portfolio of custom handcrafted guitars — featured builds and the workshop archive.">
+<Layout title="Gallery" description="View our portfolio of custom handcrafted guitars — featured builds and the workshop archive.">
     <div class="bg-background pt-32 pb-24">
         <div class="container mx-auto px-4 max-w-7xl">
             <h1 class="font-serif text-5xl md:text-6xl text-white mb-6 text-center">The Gallery</h1>
@@ -53,7 +55,10 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
 
             <!-- ═══ FEATURED BUILDS ═══════════════════════════════ -->
             <div class="space-y-28">
-                {sortedBuilds.map((build, index) => (
+                {sortedBuilds.map((build, index) => {
+                    // One-off builds, such as "Double Neck", have no model page to link to
+                    const model = build.data.model && findModel(build.data.model, catalog);
+                    return (
                     <section class="reveal">
                         <!-- Build header -->
                         <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-4">
@@ -61,10 +66,14 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
                                 <h2 class="font-serif text-3xl text-white mb-2">{build.data.title}</h2>
                                 <p class="text-gray-400 font-light max-w-3xl">{build.data.description}</p>
                             </div>
-                            {build.data.model && (
-                                <a href={`/catalog/${build.data.model.toLowerCase().replace(' ', '-')}`} class="text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors shrink-0">
-                                    Base Model: {build.data.model}
+                            {model ? (
+                                <a href={`/catalog/${model.data.slug}`} class="text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors shrink-0">
+                                    Base Model: {model.data.name}
                                 </a>
+                            ) : build.data.model && (
+                                <span class="text-xs uppercase tracking-widest text-gray-500 shrink-0">
+                                    Base Model: {build.data.model}
+                                </span>
                             )}
                         </div>
                         
@@ -100,7 +109,8 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
                             ))}
                         </div>
                     </section>
-                ))}
+                );
+                })}
             </div>
 
             <!-- ═══ MASONRY — FROM THE WORKSHOP ═══════════════════ -->

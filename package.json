@@ -16,6 +16,7 @@
     "@astrojs/markdoc": "^1.0.3",
     "@astrojs/node": "^10.0.4",
     "@astrojs/react": "^5.0.2",
+    "@astrojs/sitemap": "^3.7.0",
     "@astrojs/svelte": "^8.0.4",
     "@astrojs/vercel": "10",
     "@keystatic/astro": "^5.0.6",
