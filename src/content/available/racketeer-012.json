@@ -4,7 +4,7 @@
   "model": "racketeer",
   "price": 2400,
   "status": "sold",
-  "description": "Sexy. Black. Features our gold hardware suite.",
+  "description": "Sexy. Black. Features our gold hardware suite. Very cool",
   "stripePaymentLink": "https://buy.stripe.com/test_xxxxx1",
   "images": [
     "../../assets/images/site/available/racketeer-012/images/0.jpg",
