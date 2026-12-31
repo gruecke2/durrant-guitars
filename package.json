@@ -16,6 +16,7 @@
     "@astrojs/node": "^10.0.4",
     "@astrojs/react": "^5.0.2",
     "@astrojs/svelte": "^8.0.4",
+    "@astrojs/vercel": "10",
     "@keystatic/astro": "^5.0.6",
     "@keystatic/core": "^0.5.50",
     "@tailwindcss/vite": "^4.2.1",

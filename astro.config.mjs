@@ -6,12 +6,14 @@ import svelte from '@astrojs/svelte';
 import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
-
-const isBuild = process.env.NODE_ENV === 'production' || process.argv.includes('build');
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://durrantguitars.com',
+
+  // Pages are static; only /keystatic and its API run on the server.
+  adapter: vercel(),
 
   vite: {
     plugins: [tailwindcss()]
@@ -21,6 +23,6 @@ export default defineConfig({
     svelte(),
     react({ include: ['**/keystatic/**'] }),
     markdoc(),
-    ...(isBuild ? [] : [keystatic()]),
+    keystatic(),
   ]
 });

@@ -1,9 +1,11 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
 export default config({
-    storage: {
-        kind: 'local',
-    },
+    // Live site: saves are commits to GitHub, which Vercel then publishes.
+    // `bun dev`: saves are plain files on this computer.
+    storage: import.meta.env.PROD
+        ? { kind: 'github', repo: 'gruecke2/durrant-guitars' }
+        : { kind: 'local' },
 
     collections: {
         // ─── Catalog Models ───────────────────────────────────────────
