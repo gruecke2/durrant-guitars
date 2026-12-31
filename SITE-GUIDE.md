@@ -55,23 +55,35 @@ Changing one model doesn't change the others. For a price change across the boar
 
 ## Selling with Stripe
 
-### One time: set up your account
+### One time: check your account
 
-1. Create an account at [stripe.com](https://stripe.com) and finish the business and bank details. Stripe can't pay you until that's done.
-2. Turn on email notifications for successful payments in your Stripe settings, so you know when something sells.
+1. Finish anything Stripe asks for on the [verification page](https://dashboard.stripe.com/account/onboarding), including your bank account. Stripe can't pay you until that's done.
+2. Turn on receipts for buyers: [Customer emails](https://dashboard.stripe.com/settings/emails), then **Successful payments**.
+3. Turn on email notifications for successful payments in your own Stripe profile, so you know when something sells.
 
 ### For each guitar: make a payment link
 
-1. In Stripe, make sure you're in your **live** account, not a sandbox or test mode.
-2. Go to [Payment Links](https://dashboard.stripe.com/payment-links) and create a new one.
-3. Add a product with the guitar's exact name and **the same price as on the site**. The two aren't connected, so if you change one, change the other.
-4. Set these options:
-   - **Limit the number of payments: 1.** This stops two people buying the same guitar.
-   - **Collect shipping addresses**, and choose the countries you ship to.
-   - **Require a phone number.**
-   - **After payment:** redirect to `https://www.durrantguitars.com/thank-you`
-5. Copy the link. It should start with `https://buy.stripe.com/`. If it contains `test_`, it's a test link and the site ignores it.
-6. In Keystatic, paste it into the guitar's **Stripe Payment Link** field and save.
+Stripe moves its buttons around, so your screen may not use these exact words. What matters is that the finished link has every setting in the table.
+
+1. Make sure you're in your **live** account. If you see the word "Sandbox" or "Test", switch out of it.
+2. Open [Payment Links](https://dashboard.stripe.com/payment-links) and start a new link. It's also a tab inside Stripe's **Checkout studio**.
+3. Add the guitar as a new product, then match these settings:
+
+   | Setting | What to choose |
+   |---|---|
+   | Product name | The guitar's exact name on the site |
+   | Price | **The same price as on the site**, one-time |
+   | Limit on the number of payments | **1**, so two people can't buy the same guitar |
+   | Customer addresses | Billing and shipping, with the countries you ship to |
+   | Phone number | Required |
+   | After the payment | Send them to `https://www.durrantguitars.com/thank-you` |
+
+4. Create the link and copy it. It should start with `https://buy.stripe.com/`. If it contains `test_`, it's a practice link and the live site ignores it.
+5. In Keystatic, paste it into the guitar's **Stripe Payment Link** field and save.
+
+Can't find a setting? Send Garret a screenshot before you use the link, especially if it's the limit of 1.
+
+**Changing a price later?** The site and Stripe aren't connected. Change it in Keystatic, make a new link at the new price, paste that in, and deactivate the old link in Stripe.
 
 ### When a guitar sells
 
