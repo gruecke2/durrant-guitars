@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # ─────────────────────────────────────────────────────
-#  Durrant Guitars — Save & Deploy (Vercel CLI)
+#  Durrant Guitars — Save & Deploy
+#  Pushing master to GitHub makes Vercel publish the site.
 #  Run this after making changes in the Keystatic admin
 # ─────────────────────────────────────────────────────
 
@@ -19,9 +20,31 @@ echo -e "${GREEN}║   Durrant Guitars — Save & Deploy     ║${NC}"
 echo -e "${GREEN}╚═══════════════════════════════════════╝${NC}"
 echo ""
 
+# Only master is published
+if [ "$(git branch --show-current)" != "master" ]; then
+    echo -e "${RED}✗ You're not on the master branch, so this wouldn't go live. Run: git switch master${NC}"
+    exit 1
+fi
+
+# Get edits made online first, so they aren't left behind
+echo -e "${YELLOW}⬇ Getting the latest edits from GitHub...${NC}"
+git pull --rebase --autostash
+echo ""
+
+# Step 0: Make sure the site builds before saving or publishing anything
+echo -e "${YELLOW}🔧 Checking that the site builds...${NC}"
+if ! bun run build; then
+    echo -e "${RED}✗ The site didn't build, so nothing was saved or published.${NC}"
+    echo -e "${RED}  Your edits are still on this computer. Send Garret the message above.${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Site builds${NC}"
+echo ""
+
 # Step 1: Check for changes
-if git diff --quiet && git diff --cached --quiet; then
-    echo -e "${YELLOW}No changes detected. Proceeding to deploy current state...${NC}"
+# (git status, unlike git diff, also sees brand-new files such as an added guitar)
+if [ -z "$(git status --porcelain)" ]; then
+    echo -e "${YELLOW}No new changes on this computer.${NC}"
 else
     # Show what changed
     echo -e "${YELLOW}📝 Changes detected:${NC}"
@@ -36,20 +59,16 @@ else
     git commit -m "$MSG"
     echo ""
     echo -e "${GREEN}✓ Changes saved to Git${NC}"
-
-    # Step 3: Push to GitHub
-    echo -e "${YELLOW}⬆ Pushing to GitHub...${NC}"
-    git push
-    echo -e "${GREEN}✓ Pushed to GitHub${NC}"
-    echo ""
 fi
 
-# Step 4: Deploy to Vercel
-echo -e "${YELLOW}🚀 Deploying to Vercel...${NC}"
-npx vercel --prod
+# Step 3: Push to GitHub (also retries a push that failed last time)
+echo -e "${YELLOW}⬆ Pushing to GitHub...${NC}"
+git push
+echo -e "${GREEN}✓ Pushed to GitHub${NC}"
+echo ""
 
 echo ""
 echo -e "${GREEN}═══════════════════════════════════════${NC}"
-echo -e "${GREEN}  ✅ All done! Site is live.            ${NC}"
+echo -e "${GREEN}  ✅ Pushed! Live in a few minutes.     ${NC}"
 echo -e "${GREEN}═══════════════════════════════════════${NC}"
 echo ""

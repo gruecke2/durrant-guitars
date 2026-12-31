@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
+import PhotoPlaceholder from "../../components/PhotoPlaceholder.astro";
 import BuildTierPicker from "../../components/BuildTierPicker.astro";
 import { cumulativeBullets } from "../../data/buildTiers";
 
@@ -67,6 +68,11 @@ const { model } = Astro.props;
                         <!-- Main Image Display -->
                         <div class="carousel__viewport">
                             <div class="carousel__track" id="carousel-track">
+                                {model.data.images.length === 0 && (
+                                    <div class="carousel__slide is-active" data-index={0}>
+                                        <PhotoPlaceholder name={model.data.name} />
+                                    </div>
+                                )}
                                 {
                                     model.data.images.map((img, index) => (
                                         <div class={`carousel__slide ${index === 0 ? 'is-active' : ''}`} data-index={index}>

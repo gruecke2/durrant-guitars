@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { cmsImage, cmsImages } from './lib/cmsImages';
 
 const catalog = defineCollection({
     loader: glob({ pattern: "**/*.{json,yaml}", base: "./src/content/catalog" }),
@@ -14,7 +15,7 @@ const catalog = defineCollection({
         startingPrice: z.number().optional(),
         /** Optional model notes; tier includes are rendered from `src/data/buildTiers.ts`. */
         specs: z.record(z.string(), z.string()).optional(),
-        images: z.array(image()),
+        images: cmsImages(image, 'src/content/catalog'),
     }),
 });
 
@@ -28,7 +29,7 @@ const available = defineCollection({
         status: z.enum(['available', 'sold']),
         description: z.string(),
         stripePaymentLink: z.string().url().optional(),
-        images: z.array(image()),
+        images: cmsImages(image, 'src/content/available'),
         specs: z.any(),
     }),
 });
@@ -39,7 +40,7 @@ const gallery = defineCollection({
         title: z.string(),
         model: z.string().optional(),
         description: z.string().optional(),
-        images: z.array(image()),
+        images: cmsImages(image, 'src/content/gallery'),
         date: z.string().optional()
     })
 });
@@ -50,7 +51,7 @@ const testimonials = defineCollection({
         name: z.string(),
         role: z.string().optional(),
         quote: z.string(),
-        photo: image().optional(),
+        photo: cmsImage(image, 'src/content/testimonials'),
         order: z.number().optional(),
     }),
 });
@@ -61,7 +62,8 @@ const posts = defineCollection({
         title: z.string(),
         date: z.coerce.date(),
         excerpt: z.string(),
-        coverImage: image().optional(),
+        // Posts live one folder deeper: src/content/posts/<post>/index.mdoc
+        coverImage: cmsImage(image, 'src/content/posts/_'),
         draft: z.boolean().default(false),
     }),
 });

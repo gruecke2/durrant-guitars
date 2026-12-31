@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
+import workshopData from '../content/workshop-photos.json';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 
 // Fetch gallery builds
 const builds = await getCollection('gallery');
@@ -12,8 +14,10 @@ const sortedBuilds = builds.sort((a, b) => {
 });
 
 // ── Workshop photos (masonry tiles) ─ managed via Keystatic ──
+// The list and its order come from Keystatic. `**` matters: photos uploaded
+// there are saved in a subfolder.
 const workshopImages = import.meta.glob<{ default: ImageMetadata }>(
-    '../assets/images/site/workshop/*.{jpg,jpeg,png}',
+    '../assets/images/site/workshop/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}',
     { eager: true }
 );
 
@@ -23,15 +27,19 @@ interface MasonryTile {
     label: string;
 }
 
-const masonryTiles: MasonryTile[] = Object.entries(workshopImages).map(([path, mod]) => {
-    const filename = path.split('/').pop()?.replace(/\.(jpg|jpeg|png)$/, '') || '';
-    const label = filename
+const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).flatMap((photo) => {
+    // Keystatic paths are relative to src/content/, the glob's to src/pages/
+    const mod = photo && workshopImages[photo.replace(/^(\.\.\/)+/, '../')];
+    if (!mod) return []; // empty slot, missing file or unsupported format
+    const filename = photo.split('/').pop()?.replace(/\.\w+$/, '') || '';
+    // Keystatic names uploads 0.jpg, 1.jpg, ... which would make a useless label
+    const label = /^\d+$/.test(filename) ? 'Workshop Build' : filename
         .replace('build_', '')
         .replace(/_/g, ' ')
         .replace(/-/g, ' ')
         .replace(/\b\w/g, c => c.toUpperCase())
         .replace(/ 0\d$/, '');
-    return { image: mod.default, alt: `Past build: ${label}`, label };
+    return [{ image: mod.default, alt: `Past build: ${label}`, label }];
 });
 ---
 
@@ -61,7 +69,8 @@ const masonryTiles: MasonryTile[] = Object.entries(workshopImages).map(([path, m
                         </div>
                         
                         <!-- Bento-style image grid -->
-                        <div class={`gallery-grid gallery-grid--${Math.min(build.data.images.length, 4)}`}>
+                        <div class={`gallery-grid gallery-grid--${Math.min(build.data.images.length || 1, 4)}`}>
+                            {build.data.images.length === 0 && <PhotoPlaceholder name={build.data.title} />}
                             {build.data.images.map((img: any, i: number) => (
                                 <button
                                     class={`gallery-item gallery-item--${i + 1} group`}

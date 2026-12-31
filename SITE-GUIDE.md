@@ -109,6 +109,10 @@ To **remove** a photo, click the trash icon next to it.
 To update the **workshop masonry grid** on the Gallery page, click "Workshop Photos" in the sidebar — same drag-and-drop process.
 
 > **Tip:** Use high-quality `.jpg` photos. The site automatically optimizes them for fast loading.
+>
+> **No photo yet?** Save the entry anyway. The site shows "Photo coming soon" until you add one.
+>
+> **iPhone photos:** `.heic` files won't show up (you'll get the placeholder instead). Export them as `.jpg` first.
 
 ---
 
@@ -171,11 +175,13 @@ bash deploy.sh
 
 This will:
 
-1. ✅ Show you what changed
-2. ✅ Ask for a commit message (or use a default)
-3. ✅ Save changes to Git
-4. ✅ Push to GitHub
-5. ✅ Deploy to Vercel
+1. ✅ Check that the site builds (if not, it stops and nothing is published)
+2. ✅ Show you what changed
+3. ✅ Ask for a commit message (or use a default)
+4. ✅ Save changes to Git
+5. ✅ Push to GitHub
+
+Vercel notices the push and publishes the site a few minutes later.
 
 ### Option B: Manual Steps (If You Want More Control)
 
@@ -187,8 +193,7 @@ git commit -m "Updated the Swindler price"
 # 2. Push to GitHub
 git push
 
-# 3. Deploy to Vercel
-npx vercel --prod
+# Vercel publishes it automatically after the push
 ```
 
 ---

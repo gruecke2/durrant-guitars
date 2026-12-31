@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
+import PhotoPlaceholder from "../../components/PhotoPlaceholder.astro";
 import { BUILD_TIERS, formatTierPrice } from "../../data/buildTiers";
 
 const catalog = await getCollection("catalog");
@@ -33,14 +34,18 @@ const tierOneDisplay = formatTierPrice(BUILD_TIERS[0].price);
                         >
                             <a href={`/catalog/${model.data.slug}`} class="model-image-link w-full md:w-1/2 relative group">
                                 <div class="aspect-[3/4] relative bg-[#131313] overflow-hidden rounded-sm">
-                                    <Picture
-                                        src={model.data.images[0]}
-                                        alt={model.data.name}
-                                        widths={[400, 600, 800]}
-                                        sizes="(max-width: 768px) 100vw, 50vw"
-                                        formats={["avif", "webp"]}
-                                        class="absolute inset-0 w-full h-full object-contain p-4 opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-700"
-                                    />
+                                    {model.data.images[0] ? (
+                                        <Picture
+                                            src={model.data.images[0]}
+                                            alt={model.data.name}
+                                            widths={[400, 600, 800]}
+                                            sizes="(max-width: 768px) 100vw, 50vw"
+                                            formats={["avif", "webp"]}
+                                            class="absolute inset-0 w-full h-full object-contain p-4 opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-700"
+                                        />
+                                    ) : (
+                                        <PhotoPlaceholder name={model.data.name} />
+                                    )}
                                 </div>
                                 <!-- Red accent line on hover -->
                                 <div class="absolute bottom-0 left-0 w-0 h-[2px] bg-accent group-hover:w-full transition-all duration-500 ease-out"></div>

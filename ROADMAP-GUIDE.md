@@ -10,30 +10,15 @@ This guide addresses operational questions regarding the Keystatic web console, 
 **No.** Currently, the deployed Keystatic panel at `/keystatic` is disabled on production builds (via `isBuild` in `astro.config.mjs`) to allow for a static website compilation on Vercel without throwing errors. Additionally, the CMS configuration is set to `local` mode, meaning it only reads and writes files on your local computer.
 
 ### What would it take to make it work online?
-To allow Tom to log in at `durrantguitars.com/keystatic` from any browser and update the live site directly:
+Tom would log in at `www.durrantguitars.com/keystatic` from any browser. Each save becomes a commit on GitHub, and Vercel rebuilds the site from it. Public pages stay static; only the CMS routes run on the server.
 
-1.  **Configure GitHub Storage Mode**:
-    Update `keystatic.config.ts` to connect to GitHub instead of your local filesystem:
-    ```typescript
-    storage: {
-      kind: 'github',
-      repo: 'gruecke2/durrant-guitars',
-    }
-    ```
-2.  **Add a Serverless Adapter**:
-    Keystatic's admin panel needs server-side routes to communicate with GitHub. You would need to add Vercel's serverless adapter in `astro.config.mjs`:
-    ```javascript
-    import vercel from '@astrojs/vercel/serverless';
-    export default defineConfig({
-      output: 'hybrid', // Allows standard pages to be static while CMS routes run as serverless APIs
-      adapter: vercel(),
-      // ...
-    });
-    ```
-3.  **Create a GitHub App**:
-    You (Garret) would create a free GitHub OAuth App in GitHub settings. This handles Tom's login.
-4.  **Set Vercel Environment Variables**:
-    Provide the GitHub App client secrets to your Vercel project panel.
+1.  **Pick a login method** (`storage` in `keystatic.config.ts`):
+    *   **Keystatic Cloud** (`kind: 'cloud'`): Tom does not need a GitHub account. Free for up to 3 users. Needs a Keystatic Cloud project connected to the repo.
+    *   **GitHub mode** (`kind: 'github'`, `repo: 'gruecke2/durrant-guitars'`): Tom needs a GitHub account with write access. Needs a GitHub App, plus `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` set in Vercel.
+2.  **Add the Vercel adapter**: `bun add @astrojs/vercel@10` (v10 is the line for Astro 6), then add `adapter: vercel()` and always include `keystatic()` in `astro.config.mjs`. No `output` setting is needed (`hybrid` no longer exists).
+3.  **Connect the GitHub repo to the Vercel project** so a push to `master` deploys. Without this, Tom's saves reach GitHub but never go live.
+
+If a build fails, Vercel keeps serving the previous version of the site.
 
 *Note: Since Choice 1 (Local CMS) is currently preferred, Keystatic remains local-only. Tom edits on his computer and runs the deploy script.*
 
