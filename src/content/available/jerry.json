@@ -1,0 +1,10 @@
+{
+  "name": "Jerry",
+  "slug": "jerry",
+  "model": "Grifter",
+  "price": 7000,
+  "status": "available",
+  "description": "This guitar kicks ass.",
+  "images": [],
+  "specs": {}
+}
