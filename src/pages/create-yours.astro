@@ -33,21 +33,15 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                 class="bg-surface p-8 md:p-12 rounded-sm border border-white/5 shadow-2xl reveal delay-100"
             >
                 <form
-                    action="https://formsubmit.co/Tom.e.durrant@gmail.com"
+                    action="/api/inquiry"
                     method="POST"
                     enctype="multipart/form-data"
                     class="space-y-8"
                     id="buildForm"
                 >
-                    <!-- FormSubmit Configuration -->
-                    <input
-                        type="hidden"
-                        name="_subject"
-                        value="New Custom Build Inquiry — Durrant Guitars"
-                    />
-                    <input type="hidden" name="_template" value="table" />
-                    <input type="hidden" name="_captcha" value="false" />
-                    <input type="text" name="_honey" style="display:none" />
+                    <input type="hidden" name="form" value="build" />
+                    <!-- Bots fill this in; people never see it -->
+                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <!-- Contact Info -->
@@ -137,13 +131,6 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                                 </select>
                             </div>
 
-                            <input
-                                type="hidden"
-                                name="buildTierSummary"
-                                id="buildTierSummary"
-                                value=""
-                            />
-
                             <div>
                                 <BuildTierPicker
                                     idPrefix="commission"
@@ -152,7 +139,6 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                                     modelSelectId="baseModel"
                                     showBuildLink={false}
                                     selectName="buildTier"
-                                    summaryInputId="buildTierSummary"
                                     controlLabel="Build tier"
                                     priceClass="text-xl text-white font-semibold tabular-nums"
                                     wrapperClass="space-y-2"
@@ -173,10 +159,13 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                                     type="file"
                                     id="reference_images"
                                     name="reference_images"
-                                    accept="image/*"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                     multiple
                                     class="w-full bg-surface-light border border-white/10 rounded-sm px-4 py-2 text-white text-sm file:mr-4 file:py-2 file:px-4 file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black hover:file:bg-gray-200 transition-colors"
                                 />
+                                <p class="text-xs text-gray-500 mt-2 font-light">
+                                    Up to 10 photos. Large ones are shrunk to fit.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -222,8 +211,7 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                         </p>
                     </div>
 
-                    <div id="result" class="hidden text-center mt-4 text-sm">
-                    </div>
+                    <div role="status" class="hidden"></div>
                 </form>
             </div>
         </div>
@@ -231,6 +219,8 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
 </Layout>
 
 <script>
+    import { setUpInquiryForm } from "../lib/inquiryForm";
+
     // Logic to pre-select a model if 'model' parameter is in the URL
     document.addEventListener("DOMContentLoaded", () => {
         const params = new URLSearchParams(window.location.search);
@@ -280,58 +270,8 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
             }
         }
 
-        // Handle form submission via fetch to show success message without redirecting
-        const form = document.getElementById("buildForm") as HTMLFormElement;
-        const result = document.getElementById("result");
+        const form = document.getElementById("buildForm") as HTMLFormElement | null;
 
-        if (form && result) {
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-                const formData = new FormData(form);
-
-                result.innerHTML = "Sending...";
-                result.className =
-                    "text-center mt-4 text-sm text-gray-400 block";
-
-                fetch("https://formsubmit.co/ajax/Tom.e.durrant@gmail.com", {
-                    method: "POST",
-                    body: formData,
-                    headers: {
-                        Accept: "application/json",
-                    },
-                })
-                    .then(async (response) => {
-                        let json = await response.json();
-                        if (response.status == 200 && json.success) {
-                            result.innerHTML =
-                                "Inquiry sent successfully! Tom will be in contact.";
-                            result.className =
-                                "text-center mt-4 text-sm text-green-400 block";
-                            form.reset();
-                        } else {
-                            console.log(response);
-                            result.innerHTML =
-                                json.message || "Something went wrong.";
-                            result.className =
-                                "text-center mt-4 text-sm text-red-400 block";
-                        }
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        result.innerHTML = "Something went wrong!";
-                        result.className =
-                            "text-center mt-4 text-sm text-red-400 block";
-                    })
-                    .then(function () {
-                        setTimeout(() => {
-                            result.style.display = "none";
-                            setTimeout(() => {
-                                result.style.display = "";
-                                result.className = "hidden";
-                            }, 500);
-                        }, 5000);
-                    });
-            });
-        }
+        if (form) setUpInquiryForm(form);
     });
 </script>

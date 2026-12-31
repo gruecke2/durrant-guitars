@@ -45,3 +45,6 @@ $RECYCLE.BIN/
 .tmp/
 SURGE_DOMAIN
 .vercel
+
+# Claude Code worktrees
+.claude/worktrees/

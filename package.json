@@ -7,6 +7,7 @@
     "build": "astro build --force",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "bun test",
     "compress-images": "node scripts/compress-source-images.mjs",
     "compress-images:dry": "node scripts/compress-source-images.mjs --dry-run"
   },
@@ -24,11 +25,13 @@
     "photoswipe": "^5.4.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "resend": "^6.51.3",
     "svelte": "^5.53.3",
     "tailwindcss": "^4.2.1",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "heic-convert": "^2.1.0",
     "sharp": "^0.34.5"
