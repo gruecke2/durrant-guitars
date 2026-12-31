@@ -62,9 +62,11 @@ export default config({
             path: 'src/content/available/*',
             format: { data: 'json' },
             schema: {
-                name: fields.slug({ name: { label: 'Guitar Name', validation: { isRequired: true } } }),
-                slug: fields.text({ label: 'URL Slug', validation: { isRequired: true } }),
-                model: fields.text({ label: 'Model Reference', validation: { isRequired: true } }),
+                name: fields.slug({
+                    name: { label: 'Guitar Name', validation: { isRequired: true } },
+                    slug: { label: 'Web address', description: 'Filled in from the name. The page is at durrantguitars.com/available/<this>. Avoid changing it once the page has been shared.' },
+                }),
+                model: fields.text({ label: 'Model', description: 'e.g. Grifter. If it matches a catalog model, the page links to it.', validation: { isRequired: true } }),
                 price: fields.integer({ label: 'Price ($)', validation: { isRequired: true } }),
                 status: fields.select({
                     label: 'Status',
@@ -75,7 +77,10 @@ export default config({
                     defaultValue: 'available',
                 }),
                 description: fields.text({ label: 'Description', multiline: true, validation: { isRequired: true } }),
-                stripePaymentLink: fields.url({ label: 'Stripe Payment Link' }),
+                stripePaymentLink: fields.url({
+                    label: 'Stripe Payment Link',
+                    description: 'Shows a Buy Now button. Leave empty to show Inquire instead. Test links (containing "test_") are ignored. In Stripe, limit the link to 1 payment and match the price above.',
+                }),
                 images: fields.array(
                     fields.image({
                         label: 'Photo',

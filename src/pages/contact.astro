@@ -167,6 +167,13 @@ import Layout from "../layouts/Layout.astro";
         const form = document.getElementById("contactForm") as HTMLFormElement;
         const result = document.getElementById("result");
 
+        // Coming from a guitar's "Inquire" button: say which one it's about
+        const guitar = new URLSearchParams(window.location.search).get("guitar");
+        const message = document.getElementById("message") as HTMLTextAreaElement | null;
+        if (guitar && message && !message.value) {
+            message.value = `I'm interested in the ${guitar}.\n\n`;
+        }
+
         if (form && result) {
             form.addEventListener("submit", function (e) {
                 e.preventDefault();

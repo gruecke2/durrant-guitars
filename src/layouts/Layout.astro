@@ -6,11 +6,14 @@ import Footer from "../components/Footer.astro";
 interface Props {
     title: string;
     description?: string;
+    /** Keep the page out of search results */
+    noindex?: boolean;
 }
 
 const {
     title,
     description = "Premium custom guitars handcrafted to your exact specifications.",
+    noindex = false,
 } = Astro.props;
 ---
 
@@ -22,6 +25,7 @@ const {
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="generator" content={Astro.generator} />
         <meta name="description" content={description} />
+        {noindex && <meta name="robots" content="noindex" />}
         <title>{title} | Durrant Guitars</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />

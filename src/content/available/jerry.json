@@ -1,6 +1,5 @@
 {
   "name": "Jerry",
-  "slug": "jerry",
   "model": "Grifter",
   "price": 7000,
   "status": "available",

@@ -17,7 +17,7 @@ export interface BuildTier {
     headline: string;
     /** Shown as “starts at” in the UI */
     price: number;
-    /** Bullets added at this tier only (cumulative list built separately) */
+    /** Bullets shown for this tier. Lower tiers are covered by an “Everything in …, plus:” line. */
     additions: readonly string[];
 }
 
@@ -95,18 +95,6 @@ export const BUILD_TIERS: readonly BuildTier[] = [
         ],
     },
 ] as const;
-
-export function cumulativeBullets(tierIndex: number): string[] {
-    if (tierIndex < 0 || tierIndex >= BUILD_TIERS.length) return [...BUILD_TIERS[0].additions];
-    if (tierIndex === BUILD_TIERS.length - 1) {
-        return [...BUILD_TIERS[BUILD_TIERS.length - 1].additions];
-    }
-    const out: string[] = [];
-    for (let i = 0; i <= tierIndex; i++) {
-        out.push(...BUILD_TIERS[i].additions);
-    }
-    return out;
-}
 
 export function tierIndexFromSlug(slug: string | null | undefined): number {
     if (!slug) return 0;

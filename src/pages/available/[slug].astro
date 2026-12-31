@@ -1,0 +1,123 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+import PhotoCarousel from "../../components/PhotoCarousel.astro";
+import { buyUrl, catalogModel, inquireUrl, modelName } from "../../lib/inventory";
+
+export async function getStaticPaths() {
+    const guitars = await getCollection("available");
+    return guitars.map((guitar) => ({
+        params: { slug: guitar.id },
+        props: { guitar },
+    }));
+}
+
+const { guitar } = Astro.props;
+const { name, description, price, status, images } = guitar.data;
+
+const catalog = await getCollection("catalog");
+const model = catalogModel(guitar, catalog);
+const buy = buyUrl(guitar);
+const sold = status === "sold";
+
+const SPEC_LABELS = ["body", "finish", "neck", "fretboard", "pickups", "bridge", "weight"];
+const specs = SPEC_LABELS.map((key) => [key, guitar.data.specs?.[key]] as const).filter(
+    ([, value]) => value,
+);
+const headingClass =
+    "text-xs uppercase tracking-[0.2em] text-gray-400 mb-6 border-b border-white/10 pb-4";
+---
+
+<Layout title={name} description={description}>
+    <div class="bg-background pt-32 pb-20">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <a
+                href="/available"
+                class="inline-block text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors mb-10"
+            >
+                &larr; All available guitars
+            </a>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+                <div class="lg:col-span-7">
+                    <PhotoCarousel images={images} name={name} />
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="lg:sticky lg:top-32 space-y-12">
+                        <div>
+                            {model ? (
+                                <a
+                                    href={`/catalog/${model.data.slug}`}
+                                    class="text-xs uppercase tracking-[0.2em] text-gray-400 hover:text-white transition-colors mb-4 block"
+                                >
+                                    {model.data.name}
+                                </a>
+                            ) : (
+                                <span class="text-xs uppercase tracking-[0.2em] text-gray-400 mb-4 block">
+                                    {modelName(guitar, catalog)}
+                                </span>
+                            )}
+                            <h1 class="font-serif text-4xl md:text-5xl text-white mb-6">{name}</h1>
+
+                            <div class="flex items-center gap-4 mb-8">
+                                <span class:list={["text-3xl font-medium tabular-nums", sold ? "text-gray-500 line-through" : "text-white"]}>
+                                    ${price.toLocaleString("en-US")}
+                                </span>
+                                {sold && (
+                                    <span class="bg-black/80 text-white border border-white/20 uppercase tracking-[0.3em] font-bold text-sm px-4 py-1">
+                                        Sold
+                                    </span>
+                                )}
+                            </div>
+
+                            {sold ? (
+                                <a
+                                    href={model ? `/create-yours?model=${model.data.slug}` : "/create-yours"}
+                                    class="btn btn-outline w-full text-xs uppercase tracking-widest"
+                                >
+                                    Commission one like it
+                                </a>
+                            ) : (
+                                <div class="space-y-3">
+                                    {buy && (
+                                        <a href={buy} class="btn btn-accent w-full text-xs uppercase tracking-widest">
+                                            Buy Now
+                                        </a>
+                                    )}
+                                    <a href={inquireUrl(guitar)} class="btn btn-outline w-full text-xs uppercase tracking-widest">
+                                        {buy ? "Ask a question" : "Inquire"}
+                                    </a>
+                                    {buy && (
+                                        <p class="text-xs text-gray-500 font-light text-center">
+                                            Secure checkout by Stripe.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        <div>
+                            <h2 class={headingClass}>The Story</h2>
+                            <p class="text-gray-300 leading-relaxed font-light whitespace-pre-line">{description}</p>
+                        </div>
+
+                        {specs.length > 0 && (
+                            <div>
+                                <h2 class={headingClass}>Specs</h2>
+                                <dl class="space-y-3 text-sm font-light">
+                                    {specs.map(([key, value]) => (
+                                        <div class="flex gap-4">
+                                            <dt class="w-24 shrink-0 text-gray-500 capitalize">{key}</dt>
+                                            <dd class="text-gray-200">{value}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</Layout>

@@ -3,9 +3,11 @@ import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { Picture } from "astro:assets";
 import PhotoPlaceholder from "../components/PhotoPlaceholder.astro";
+import { buyUrl, inquireUrl, modelName } from "../lib/inventory";
 
 // Get both available and sold inventory, sort by availability
 const allInventory = await getCollection("available");
+const catalog = await getCollection("catalog");
 const sortedInventory = allInventory.sort((a, b) => {
     if (a.data.status === "available" && b.data.status !== "available")
         return -1;
@@ -51,7 +53,7 @@ const sortedInventory = allInventory.sort((a, b) => {
                             <div
                                 class={`bg-surface border border-white/5 rounded-sm overflow-hidden flex flex-col ${item.data.status === "sold" ? "opacity-60" : ""} reveal delay-${((index % 3) + 1) * 100}`}
                             >
-                                <div class="relative aspect-[4/3] bg-surface-light overflow-hidden">
+                                <a href={`/available/${item.id}`} class="block relative aspect-[4/3] bg-surface-light overflow-hidden">
                                     {item.data.status === "sold" && (
                                         <div class="absolute inset-x-0 top-1/2 -mt-4 text-center z-20 transform -rotate-12">
                                             <span class="inline-block bg-black/80 text-white border border-white/20 uppercase tracking-[0.3em] font-bold text-lg px-8 py-2">
@@ -71,13 +73,13 @@ const sortedInventory = allInventory.sort((a, b) => {
                                     ) : (
                                         <PhotoPlaceholder name={item.data.name} />
                                     )}
-                                </div>
+                                </a>
                                 <div class="flex flex-col flex-grow p-6">
                                     <span class="text-xs uppercase tracking-widest text-gray-500 mb-2">
-                                        {item.data.model}
+                                        {modelName(item, catalog)}
                                     </span>
                                     <h3 class="font-serif text-xl text-white mb-3">
-                                        {item.data.name}
+                                        <a href={`/available/${item.id}`} class="hover:text-gray-300 transition-colors">{item.data.name}</a>
                                     </h3>
                                     <p class="text-sm text-gray-400 font-light leading-relaxed mb-6 flex-grow line-clamp-3">
                                         {item.data.description}
@@ -88,19 +90,16 @@ const sortedInventory = allInventory.sort((a, b) => {
                                             ${item.data.price.toLocaleString()}
                                         </span>
                                         {item.data.status === "available" ? (
-                                            item.data.stripePaymentLink ? (
+                                            buyUrl(item) ? (
                                                 <a
-                                                    href={
-                                                        item.data
-                                                            .stripePaymentLink
-                                                    }
+                                                    href={buyUrl(item)}
                                                     class="btn bg-white text-black hover:bg-gray-200 text-xs px-5 py-2 uppercase tracking-wide font-semibold"
                                                 >
                                                     Buy Now
                                                 </a>
                                             ) : (
                                                 <a
-                                                    href="/contact"
+                                                    href={inquireUrl(item)}
                                                     class="btn btn-outline text-xs px-5 py-2 uppercase tracking-wide font-semibold"
                                                 >
                                                     Inquire

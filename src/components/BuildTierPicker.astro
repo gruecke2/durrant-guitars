@@ -1,7 +1,6 @@
 ---
 import {
     BUILD_TIERS,
-    cumulativeBullets,
     formatTierPrice,
     type BuildTierSlug,
 } from '../data/buildTiers';
@@ -65,13 +64,13 @@ const defaultSpecsId = `${idPrefix}-tier-specs`;
 const specsUlId = specsUlIdProp ?? (showSpecsList ? defaultSpecsId : '');
 const useExternalBuildLink = Boolean(externalBuildLinkId);
 
-const tierClientData = BUILD_TIERS.map((t, i) => ({
+const tierClientData = BUILD_TIERS.map((t) => ({
     slug: t.slug as BuildTierSlug,
     label: t.label,
     headline: t.headline,
     price: t.price,
     priceFormatted: formatTierPrice(t.price),
-    bullets: cumulativeBullets(i),
+    bullets: t.additions,
 }));
 ---
 
@@ -145,7 +144,7 @@ const tierClientData = BUILD_TIERS.map((t, i) => ({
                     id={defaultSpecsId}
                     class="space-y-3 text-sm text-gray-200 leading-relaxed font-light list-disc pl-4"
                 >
-                    {cumulativeBullets(0).map((line) => <li>{line}</li>)}
+                    {BUILD_TIERS[0].additions.map((line) => <li>{line}</li>)}
                 </ul>
             </div>
         )

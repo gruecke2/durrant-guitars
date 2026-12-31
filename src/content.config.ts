@@ -23,7 +23,6 @@ const available = defineCollection({
     loader: glob({ pattern: "**/*.{json,yaml}", base: "./src/content/available" }),
     schema: ({ image }) => z.object({
         name: z.string(),
-        slug: z.string(),
         model: z.string(),
         price: z.number(),
         status: z.enum(['available', 'sold']),

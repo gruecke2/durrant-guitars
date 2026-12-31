@@ -1,0 +1,20 @@
+---
+// Stripe Payment Links send buyers here after paying (set per link in Stripe).
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Thank You" description="Your order is confirmed." noindex>
+    <div class="bg-background pt-40 pb-32">
+        <div class="container mx-auto px-4 max-w-2xl text-center">
+            <h1 class="font-serif text-5xl md:text-6xl text-white mb-6">Thank you</h1>
+            <p class="text-gray-300 text-lg font-light leading-relaxed mb-4">
+                Your payment went through, and the guitar is yours.
+            </p>
+            <p class="text-gray-400 font-light leading-relaxed mb-12">
+                Tom will email you to arrange delivery. Questions in the meantime? Write to
+                <a href="mailto:Tom.e.durrant@gmail.com" class="text-white hover:text-gray-300">Tom.e.durrant@gmail.com</a>.
+            </p>
+            <a href="/gallery" class="btn btn-outline text-xs uppercase tracking-widest">See more builds</a>
+        </div>
+    </div>
+</Layout>
