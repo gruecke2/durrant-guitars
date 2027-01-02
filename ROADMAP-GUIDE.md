@@ -20,6 +20,9 @@ The site side is done: guitar pages, Buy Now, and a thank-you page. A full test 
 - [ ] Check the catalog specs against the real models
 - [ ] Bring in the remaining photos from Google Drive
 
+### Getting found on Google
+- [ ] Work through [SEO-RECOMMENDATIONS.md](SEO-RECOMMENDATIONS.md), starting with "Do these first"
+
 ### Hosting
 - [ ] Check whether Vercel's Hobby plan allows a site that sells things
 

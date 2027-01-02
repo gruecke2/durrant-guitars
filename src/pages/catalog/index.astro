@@ -9,8 +9,8 @@ const catalog = await getCollection("catalog");
 ---
 
 <Layout
-    title="Guitar Models"
-    description="Explore the base models that form the foundation of every Durrant custom guitar."
+    title="Custom Electric Guitar Models & Prices"
+    description="Compare Durrant custom electric guitar models, from Tele, Strat and offset styles to single cut and semi-hollow. See photos, build tiers and starting prices."
 >
     <div class="bg-background pt-32 pb-20">
         <div class="container mx-auto px-4 max-w-5xl">
@@ -36,10 +36,11 @@ const catalog = await getCollection("catalog");
                                     {model.data.images[0] ? (
                                         <Picture
                                             src={model.data.images[0]}
-                                            alt={model.data.name}
+                                            alt={`Durrant ${model.data.name}, ${model.data.style} style custom electric guitar`}
                                             widths={[400, 600, 800]}
                                             sizes="(max-width: 768px) 100vw, 50vw"
                                             formats={["avif", "webp"]}
+                                            loading={index === 0 ? "eager" : "lazy"}
                                             class="absolute inset-0 w-full h-full object-contain p-4 opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-700"
                                         />
                                     ) : (

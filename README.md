@@ -4,6 +4,7 @@ The site at [www.durrantguitars.com](https://www.durrantguitars.com). Built with
 
 - **[SITE-GUIDE.md](SITE-GUIDE.md)**: for Tom. Editing the site, adding guitars, Stripe.
 - **[ROADMAP-GUIDE.md](ROADMAP-GUIDE.md)**: what's left to do, and design notes for bigger features.
+- **[SEO-RECOMMENDATIONS.md](SEO-RECOMMENDATIONS.md)**: what to do next to get found on Google.
 
 ## How publishing works
 
@@ -17,7 +18,7 @@ Tom edits at `/keystatic` on the live site, and each save is a commit to `master
 bun install
 bun dev          # site at http://127.0.0.1:4321, Keystatic at /keystatic
 bun run build    # production build
-bun run test     # tests for the inquiry form emails
+bun run test     # tests for the inquiry form emails and the SEO helpers
 bash deploy.sh   # pull, test the build, commit everything, push
 ```
 
@@ -35,6 +36,8 @@ Under `bun dev`, Keystatic saves to files on your computer. On the live site it 
 | `src/lib/cmsImages.ts` | Drops missing or unsupported photos so they can't break a build |
 | `src/lib/inventory.ts` | Buy Now and Inquire links, matching guitars to models |
 | `src/data/buildTiers.ts` | Turns the build tiers from Keystatic into what pages show |
+| `src/data/site.ts` | Email and social links for the footer, the Contact page and search engines |
+| `src/lib/seo.ts` | Canonical URLs, generated titles and descriptions, and structured data. `Layout.astro` puts them on the page |
 
 Never import a photo from a Keystatic-managed folder (`catalog`, `available`, `gallery`, `testimonials`, `workshop`, `blog` under `src/assets/images/site/`) directly in a page. Keystatic moves and renames photos when an entry is saved, which would break the build. Copy it elsewhere first, as `home/` does.
 

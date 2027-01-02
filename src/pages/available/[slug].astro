@@ -3,6 +3,8 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import PhotoCarousel from "../../components/PhotoCarousel.astro";
 import { buyUrl, catalogModel, inquireUrl, modelName } from "../../lib/inventory";
+import { breadcrumbSchema, canonicalUrl, guitarDescription, guitarSchema, guitarTitle } from "../../lib/seo";
+import { shareImageUrls } from "../../lib/shareImage";
 
 export async function getStaticPaths() {
     const guitars = await getCollection("available");
@@ -19,6 +21,23 @@ const catalog = await getCollection("catalog");
 const model = catalogModel(guitar, catalog);
 const buy = buyUrl(guitar);
 const sold = status === "sold";
+const baseModel = modelName(guitar, catalog);
+
+const site = Astro.site!;
+const photoSubject = `${name}, handcrafted ${baseModel} guitar by Durrant Guitars`;
+const metaDescription = guitarDescription({ name, model: baseModel, price, sold, description });
+const jsonLd = [
+    guitarSchema({
+        name,
+        description: metaDescription,
+        url: canonicalUrl(Astro.url.pathname, site),
+        site,
+        images: await shareImageUrls(images, site),
+        price,
+        sold,
+    }),
+    breadcrumbSchema([{ name: "Available Guitars", path: "/available" }, { name, path: Astro.url.pathname }], site),
+];
 
 const SPEC_LABELS = ["body", "finish", "neck", "fretboard", "pickups", "bridge", "weight"];
 const specs = SPEC_LABELS.map((key) => [key, guitar.data.specs?.[key]] as const).filter(
@@ -26,9 +45,17 @@ const specs = SPEC_LABELS.map((key) => [key, guitar.data.specs?.[key]] as const)
 );
 const headingClass =
     "text-xs uppercase tracking-[0.2em] text-gray-400 mb-6 border-b border-white/10 pb-4";
+const linkClass = "text-gray-300 hover:text-white underline underline-offset-4 decoration-white/20 transition-colors";
 ---
 
-<Layout title={name} description={description} image={images[0]}>
+<Layout
+    title={guitarTitle(name, baseModel)}
+    description={metaDescription}
+    image={images[0]}
+    imageAlt={images[0] && photoSubject}
+    ogType="product"
+    jsonLd={jsonLd}
+>
     <div class="bg-background pt-32 pb-20">
         <div class="container mx-auto px-4 max-w-6xl">
             <a
@@ -40,7 +67,7 @@ const headingClass =
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
                 <div class="lg:col-span-7">
-                    <PhotoCarousel images={images} name={name} />
+                    <PhotoCarousel images={images} name={name} subject={photoSubject} />
                 </div>
 
                 <div class="lg:col-span-5">
@@ -55,7 +82,7 @@ const headingClass =
                                 </a>
                             ) : (
                                 <span class="text-xs uppercase tracking-[0.2em] text-gray-400 mb-4 block">
-                                    {modelName(guitar, catalog)}
+                                    {baseModel}
                                 </span>
                             )}
                             <h1 class="font-serif text-4xl md:text-5xl text-white mb-6">{name}</h1>
@@ -115,6 +142,27 @@ const headingClass =
                                 </dl>
                             </div>
                         )}
+
+                        <div>
+                            <h2 class={headingClass}>Keep Looking</h2>
+                            <ul class="space-y-3 text-sm font-light">
+                                {model && (
+                                    <li>
+                                        <a href={`/catalog/${model.data.slug}`} class={linkClass}>
+                                            {model.data.name} model and build tiers
+                                        </a>
+                                    </li>
+                                )}
+                                {!sold && (
+                                    <li>
+                                        <a href={model ? `/create-yours?model=${model.data.slug}` : "/create-yours"} class={linkClass}>
+                                            Commission a custom build
+                                        </a>
+                                    </li>
+                                )}
+                                <li><a href="/gallery" class={linkClass}>Gallery of past builds</a></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>

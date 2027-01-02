@@ -8,6 +8,7 @@ const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
 const tier = (name: string, price: string): BuildTier => ({
     slug: name.toLowerCase().replaceAll(' ', '-'),
     headline: `Tier — ${name}`,
+    price: Number(price.replace(/\D/g, '')),
     priceFormatted: price,
     bullets: [],
 });

@@ -15,6 +15,7 @@ export interface BuildTier {
     /** Used in links, e.g. /create-yours?tier=questionable */
     slug: string;
     headline: string;
+    price: number;
     priceFormatted: string;
     bullets: string[];
 }
@@ -32,6 +33,7 @@ function toDisplay(tiers: readonly TierInput[]): BuildTier[] {
         return {
             slug,
             headline: `Tier ${i + 1} — ${tier.name}`,
+            price: tier.price,
             priceFormatted: `$${tier.price.toLocaleString('en-US')}`,
             bullets: items,
         };
