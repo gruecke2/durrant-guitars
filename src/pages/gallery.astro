@@ -5,6 +5,7 @@ import { Picture } from 'astro:assets';
 import workshopData from '../content/workshop-photos.json';
 import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 import { findModel } from '../lib/inventory';
+import { photoAlt } from '../lib/seo';
 
 // Fetch gallery builds
 const builds = await getCollection('gallery');
@@ -41,11 +42,14 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
         .replace(/-/g, ' ')
         .replace(/\b\w/g, c => c.toUpperCase())
         .replace(/ 0\d$/, '');
-    return [{ image: mod.default, alt: `Past build: ${label}`, label }];
+    return [{ image: mod.default, alt: `Past build by Durrant Guitars: ${label}`, label }];
 });
 ---
 
-<Layout title="Gallery" description="View our portfolio of custom handcrafted guitars — featured builds and the workshop archive.">
+<Layout
+    title="Custom Guitar Gallery & Past Builds"
+    description="Photos of past custom guitars built by Tom Durrant: featured builds up close, plus one-offs, experiments and happy accidents from the Durrant Guitars workshop."
+>
     <div class="bg-background pt-32 pb-24">
         <div class="container mx-auto px-4 max-w-7xl">
             <h1 class="font-serif text-5xl md:text-6xl text-white mb-6 text-center">The Gallery</h1>
@@ -58,6 +62,7 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
                 {sortedBuilds.map((build, index) => {
                     // One-off builds, such as "Double Neck", have no model page to link to
                     const model = build.data.model && findModel(build.data.model, catalog);
+                    const subject = `${build.data.title}, handcrafted build by Durrant Guitars`;
                     return (
                     <section class="reveal">
                         <!-- Build header -->
@@ -93,7 +98,7 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
                                 >
                                     <Picture 
                                         src={img} 
-                                        alt={`${build.data.title} image ${i + 1}`}
+                                        alt={photoAlt(subject, i, build.data.images.length)}
                                         widths={[400, 600, 900]}
                                         sizes={i === 0 ? "(max-width: 768px) 100vw, 60vw" : "(max-width: 768px) 50vw, 30vw"}
                                         formats={['avif', 'webp']}
@@ -159,9 +164,13 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
             )}
             
             <div class="mt-32 text-center p-12 border border-white/5 bg-surface rounded-sm reveal">
-                <h3 class="font-serif text-3xl text-white mb-4">Inspired?</h3>
+                <h2 class="font-serif text-3xl text-white mb-4">Inspired?</h2>
                 <p class="text-gray-400 max-w-xl mx-auto mb-8 font-light">Every build starts with a conversation. Let's build your dream instrument.</p>
                 <a href="/create-yours" class="btn btn-primary px-8 uppercase tracking-widest text-xs font-semibold">Start the Process</a>
+                <p class="mt-6 text-sm text-gray-400 font-light">
+                    Or browse the <a href="/catalog" class="text-white hover:text-gray-300">models</a>
+                    and <a href="/available" class="text-white hover:text-gray-300">available guitars</a>.
+                </p>
             </div>
         </div>
     </div>
@@ -554,7 +563,7 @@ const masonryTiles: MasonryTile[] = (workshopData.photos as (string | null)[]).f
         if (!item) return;
 
         const src = item.dataset.fullSrc || '';
-        const alt = item.getAttribute('aria-label') || '';
+        const alt = item.querySelector('img')?.alt || '';
         
         // Brief opacity dip for image swap
         lightboxImg.style.opacity = '0';

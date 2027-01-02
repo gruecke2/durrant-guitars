@@ -1,4 +1,6 @@
 ---
+import { EMAIL, INSTAGRAM, TIKTOK } from "../data/site";
+
 const year = new Date().getFullYear();
 ---
 
@@ -7,17 +9,17 @@ const year = new Date().getFullYear();
         class="container mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12"
     >
         <div class="md:col-span-2">
-            <h3 class="font-serif text-2xl text-white mb-4">Durrant Guitars</h3>
+            <p class="font-serif tracking-tight text-2xl text-white mb-4">Durrant Guitars</p>
             <p class="max-w-md text-sm leading-relaxed">
                 Your guitar shouldn’t fight you, it should beg for your touch. A great instrument lures you in, does things you never dreamed of, and makes you think it was your idea. You’ll soon realize your old guitars were faking it.
             </p>
         </div>
         <div>
-            <h4
+            <h2
                 class="text-white font-medium mb-6 uppercase tracking-wider text-xs"
             >
                 Explore
-            </h4>
+            </h2>
             <ul class="space-y-3 text-sm">
                 <li>
                     <a
@@ -43,14 +45,21 @@ const year = new Date().getFullYear();
                         >About Tom</a
                     >
                 </li>
+                <li>
+                    <a
+                        href="/create-yours"
+                        class="hover:text-white transition-colors"
+                        >Custom Build</a
+                    >
+                </li>
             </ul>
         </div>
         <div>
-            <h4
+            <h2
                 class="text-white font-medium mb-6 uppercase tracking-wider text-xs"
             >
                 Connect
-            </h4>
+            </h2>
             <ul class="space-y-3 text-sm">
                 <li>
                     <a
@@ -63,7 +72,7 @@ const year = new Date().getFullYear();
                 </li>
                 <li>
                     <a
-                        href="https://instagram.com/durrantguitars"
+                        href={INSTAGRAM}
                         target="_blank"
                         rel="noopener noreferrer"
                         class="hover:text-white transition-colors flex items-center gap-2"
@@ -74,7 +83,7 @@ const year = new Date().getFullYear();
                 </li>
                 <li>
                     <a
-                        href="https://www.tiktok.com/@durrantguitars"
+                        href={TIKTOK}
                         target="_blank"
                         rel="noopener noreferrer"
                         class="hover:text-white transition-colors flex items-center gap-2"
@@ -85,11 +94,11 @@ const year = new Date().getFullYear();
                 </li>
                 <li>
                     <a
-                        href="mailto:durrantguitars@gmail.com"
+                        href={`mailto:${EMAIL}`}
                         class="hover:text-white transition-colors flex items-center gap-2"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                        durrantguitars@gmail.com
+                        {EMAIL}
                     </a>
                 </li>
             </ul>

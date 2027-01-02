@@ -1,10 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { EMAIL, INSTAGRAM, TIKTOK } from "../data/site";
 ---
 
 <Layout
-    title="Contact"
-    description="Get in touch with Tom Durrant for general inquiries."
+    title="Contact Tom Durrant, Guitar Builder"
+    description="Ask about a guitar for sale or a custom build. Reach Tom Durrant at Durrant Guitars by contact form, email, Instagram or TikTok. Visits are by appointment."
 >
     <div class="bg-background pt-32 pb-24">
         <div class="container mx-auto px-4 max-w-4xl">
@@ -104,34 +105,34 @@ import Layout from "../layouts/Layout.astro";
                 class="mt-24 grid grid-cols-1 md:grid-cols-3 gap-8 text-center text-sm text-gray-400 reveal delay-200"
             >
                 <div>
-                    <h3
+                    <h2
                         class="text-white font-medium uppercase tracking-widest text-xs mb-3"
                     >
                         Email
-                    </h3>
+                    </h2>
                     <a
-                        href="mailto:durrantguitars@gmail.com"
+                        href={`mailto:${EMAIL}`}
                         class="hover:text-white transition-colors"
-                        >durrantguitars@gmail.com</a
+                        >{EMAIL}</a
                     >
                 </div>
                 <div>
-                    <h3
+                    <h2
                         class="text-white font-medium uppercase tracking-widest text-xs mb-3"
                     >
                         Workshop
-                    </h3>
+                    </h2>
                     <p>Salt Lake City, UT<br />Visits by appointment only.</p>
                 </div>
                 <div>
-                    <h3
+                    <h2
                         class="text-white font-medium uppercase tracking-widest text-xs mb-3"
                     >
                         Social
-                    </h3>
+                    </h2>
                     <div class="flex flex-col space-y-2.5 items-center">
                         <a
-                            href="https://instagram.com/durrantguitars"
+                            href={INSTAGRAM}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="hover:text-white transition-colors flex items-center gap-2 justify-center"
@@ -140,7 +141,7 @@ import Layout from "../layouts/Layout.astro";
                             @durrantguitars
                         </a>
                         <a
-                            href="https://www.tiktok.com/@durrantguitars"
+                            href={TIKTOK}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="hover:text-white transition-colors flex items-center gap-2 justify-center"

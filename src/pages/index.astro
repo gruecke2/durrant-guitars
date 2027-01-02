@@ -7,13 +7,25 @@ import heroImage from "../assets/images/site/Durrant Head Stock Photos/headstock
 import secondaryImage from "../assets/images/site/home/racketeer.jpg";
 import tomPhoto from "../assets/images/site/Tom Photos/tom_portrait-studio_01.jpg";
 import grifterFeaturedImage from "../assets/images/site/home/grifter.jpg";
+import logo from "../assets/images/logo/logo_only.jpg";
+import { organizationSchema, websiteSchema } from "../lib/seo";
 
 const testimonials = (await getCollection("testimonials")).sort(
     (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
 );
+
+const site = Astro.site!;
+const jsonLd = [
+    organizationSchema({ site, logo: new URL(logo.src, site).href }),
+    websiteSchema(site),
+];
 ---
 
-<Layout title="Custom Handcrafted Guitars">
+<Layout
+    title="Handcrafted Custom Electric Guitars"
+    description="Custom electric guitars handcrafted by Tom Durrant and built around you. Explore the models, shop guitars that are ready to go, or start your own custom build."
+    jsonLd={jsonLd}
+>
     <!-- Hero Section -->
     <section
         id="hero-section"
@@ -23,12 +35,13 @@ const testimonials = (await getCollection("testimonials")).sort(
         <div class="absolute inset-0 z-0 bg-black">
             <Picture
                 src={heroImage}
-                alt="Custom Durrant Guitar"
+                alt="Magenta headstock of a custom Durrant electric guitar with gold tuners"
                 widths={[800, 1200, 1600, 2400]}
                 sizes="100vw"
                 formats={["avif", "webp"]}
                 class="w-full h-full object-cover hero-img"
                 loading="eager"
+                fetchpriority="high"
             />
             <div
                 class="absolute inset-0 bg-gradient-to-t from-background/100 via-background/40 to-transparent"
@@ -130,7 +143,7 @@ const testimonials = (await getCollection("testimonials")).sort(
                 >
                     <Picture
                         src={grifterFeaturedImage}
-                        alt="The Grifter"
+                        alt="Durrant Grifter, a Tele style electric guitar with a red body and maple neck"
                         widths={[400, 600, 800]}
                         sizes="(max-width: 768px) 100vw, 50vw"
                         formats={["avif", "webp"]}
@@ -164,7 +177,7 @@ const testimonials = (await getCollection("testimonials")).sort(
                 >
                     <Picture
                         src={secondaryImage}
-                        alt="The Racketeer"
+                        alt="Durrant Racketeer, an offset electric guitar in black with gold hardware"
                         widths={[400, 600, 800]}
                         sizes="(max-width: 768px) 100vw, 50vw"
                         formats={["avif", "webp"]}
@@ -224,7 +237,7 @@ const testimonials = (await getCollection("testimonials")).sort(
                                         <div class="testimonial-card__image-wrap">
                                             <Picture
                                                 src={t.data.photo}
-                                                alt={`${t.data.name} with a Durrant guitar`}
+                                                alt={`${t.data.name}${t.data.role ? `, ${t.data.role},` : ""} with a Durrant guitar`}
                                                 widths={[400, 600]}
                                                 sizes="(max-width: 768px) 100vw, 40vw"
                                                 formats={["avif", "webp"]}
@@ -283,7 +296,7 @@ const testimonials = (await getCollection("testimonials")).sort(
                 <div class="meet-tom-grid__image slide-in-left">
                     <Picture
                         src={tomPhoto}
-                        alt="Tom Durrant in his workshop"
+                        alt="Tom Durrant playing one of his offset electric guitars"
                         widths={[400, 600, 800]}
                         sizes="(max-width: 768px) 100vw, 45vw"
                         formats={["avif", "webp"]}

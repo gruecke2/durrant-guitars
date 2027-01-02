@@ -11,8 +11,8 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
 ---
 
 <Layout
-    title="Commission a Build"
-    description="Start a conversation about building your custom, handcrafted dream guitar."
+    title="Commission a Custom Guitar Build"
+    description="Commission a custom guitar from Tom Durrant. Pick a model and build tier, describe the finish, pickups and neck you want, and hear back within 48 hours."
 >
     <div class="bg-background pt-32 pb-24">
         <div class="container mx-auto px-4 max-w-4xl">
@@ -27,6 +27,9 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                 Ready to create an instrument tailored specifically to your
                 voice? Fill out the form below to start the conversation with
                 Tom.
+                <br /><br />
+                Still deciding? <a href="/catalog" class="text-white hover:text-gray-300">Compare the models</a>
+                or <a href="/gallery" class="text-white hover:text-gray-300">see past builds</a>.
             </p>
 
             <div
@@ -46,11 +49,11 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <!-- Contact Info -->
                         <div class="space-y-6">
-                            <h3
+                            <h2
                                 class="text-xs uppercase tracking-[0.2em] text-gray-400 border-b border-white/10 pb-2"
                             >
                                 Your Information
-                            </h3>
+                            </h2>
 
                             <div>
                                 <label
@@ -99,11 +102,11 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
 
                         <!-- Build Details -->
                         <div class="space-y-6">
-                            <h3
+                            <h2
                                 class="text-xs uppercase tracking-[0.2em] text-gray-400 border-b border-white/10 pb-2"
                             >
                                 Build Details
-                            </h3>
+                            </h2>
 
                             <div>
                                 <label
@@ -171,11 +174,11 @@ const tiersByModel = Object.fromEntries(models.map((m) => [m.data.slug, tiersFor
                     </div>
 
                     <div class="mt-8 space-y-6">
-                        <h3
+                        <h2
                             class="text-xs uppercase tracking-[0.2em] text-gray-400 border-b border-white/10 pb-2"
                         >
                             Your Vision
-                        </h3>
+                        </h2>
 
                         <div>
                             <label

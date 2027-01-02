@@ -18,8 +18,8 @@ const sortedInventory = allInventory.sort((a, b) => {
 ---
 
 <Layout
-    title="Available Inventory"
-    description="Shop currently available Durrant custom guitars, ready to ship today."
+    title="Handcrafted Electric Guitars for Sale"
+    description="Shop finished electric guitars handcrafted by Tom Durrant and ready to go. See photos, specs and prices for each guitar for sale, plus recently sold builds."
 >
     <div class="bg-background pt-32 pb-24">
         <div class="container mx-auto px-4 max-w-6xl">
@@ -64,10 +64,11 @@ const sortedInventory = allInventory.sort((a, b) => {
                                     {item.data.images[0] ? (
                                         <Picture
                                             src={item.data.images[0]}
-                                            alt={item.data.name}
+                                            alt={`${item.data.name}, handcrafted ${modelName(item, catalog)} guitar by Durrant Guitars`}
                                             widths={[300, 400, 600]}
                                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                             formats={["avif", "webp"]}
+                                            loading={index === 0 ? "eager" : "lazy"}
                                             class={`w-full h-full object-cover transition-transform duration-700 ${item.data.status === "available" ? "hover:scale-105" : ""}`}
                                         />
                                     ) : (
@@ -78,9 +79,9 @@ const sortedInventory = allInventory.sort((a, b) => {
                                     <span class="text-xs uppercase tracking-widest text-gray-500 mb-2">
                                         {modelName(item, catalog)}
                                     </span>
-                                    <h3 class="font-serif text-xl text-white mb-3">
+                                    <h2 class="font-serif text-xl text-white mb-3">
                                         <a href={`/available/${item.id}`} class="hover:text-gray-300 transition-colors">{item.data.name}</a>
-                                    </h3>
+                                    </h2>
                                     <p class="text-sm text-gray-400 font-light leading-relaxed mb-6 flex-grow line-clamp-3">
                                         {item.data.description}
                                     </p>

@@ -4,6 +4,9 @@ import { getCollection } from "astro:content";
 import PhotoCarousel from "../../components/PhotoCarousel.astro";
 import BuildTierPicker from "../../components/BuildTierPicker.astro";
 import { tiersFor } from "../../data/buildTiers";
+import { catalogModel } from "../../lib/inventory";
+import { breadcrumbSchema, canonicalUrl, modelDescription, modelSchema, modelTitle } from "../../lib/seo";
+import { shareImageUrls } from "../../lib/shareImage";
 
 export async function getStaticPaths() {
     const catalog = await getCollection("catalog");
@@ -14,16 +17,52 @@ export async function getStaticPaths() {
 }
 
 const { model } = Astro.props;
+const { name, style, images } = model.data;
 const tiers = tiersFor(model);
+const prices = tiers.map((tier) => tier.price);
+
+// Finished guitars based on this model, unsold ones first
+const catalog = await getCollection("catalog");
+const finished = (await getCollection("available"))
+    .filter((guitar) => catalogModel(guitar, catalog)?.id === model.id)
+    .sort((a, b) => a.data.status.localeCompare(b.data.status));
+
+const site = Astro.site!;
+const photoSubject = `Durrant ${name}, ${style} style custom electric guitar`;
+const metaDescription = modelDescription({ name, style }, prices);
+const jsonLd = [
+    modelSchema({
+        name: `Durrant ${name}`,
+        description: metaDescription,
+        url: canonicalUrl(Astro.url.pathname, site),
+        site,
+        images: await shareImageUrls(images, site),
+        prices,
+    }),
+    breadcrumbSchema([{ name: "Models", path: "/catalog" }, { name, path: Astro.url.pathname }], site),
+];
+const headingClass =
+    "text-xs uppercase tracking-[0.2em] text-gray-400 mb-6 border-b border-white/10 pb-4";
+const linkClass = "text-gray-300 hover:text-white underline underline-offset-4 decoration-white/20 transition-colors";
 ---
 
 <Layout
-    title={model.data.name}
-    description={model.data.description}
-    image={model.data.images[0]}
+    title={modelTitle({ name, style })}
+    description={metaDescription}
+    image={images[0]}
+    imageAlt={images[0] && photoSubject}
+    ogType="product"
+    jsonLd={jsonLd}
 >
     <div class="bg-background pt-32 pb-20">
         <div class="container mx-auto px-4 max-w-6xl">
+            <a
+                href="/catalog"
+                class="inline-block text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors mb-10"
+            >
+                &larr; All models
+            </a>
+
             <!-- Header -->
             <div
                 class="mb-12 border-b border-white/10 pb-12 text-center md:text-left"
@@ -66,34 +105,42 @@ const tiers = tiersFor(model);
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
                 <!-- Carousel Column -->
                 <div class="lg:col-span-7">
-                    <PhotoCarousel images={model.data.images} name={model.data.name} />
+                    <PhotoCarousel images={images} name={name} subject={photoSubject} />
                 </div>
 
                 <!-- Info Column -->
                 <div class="lg:col-span-5 relative">
                     <div class="sticky top-32 space-y-12">
                         <div>
-                            <h3
-                                class="text-xs uppercase tracking-[0.2em] text-gray-400 mb-6 border-b border-white/10 pb-4"
-                            >
-                                The Story
-                            </h3>
+                            <h2 class={headingClass}>The Story</h2>
                             <p class="text-gray-300 leading-relaxed font-light">
                                 {model.data.description}
                             </p>
                         </div>
 
                         <div>
-                            <h3
-                                class="text-xs uppercase tracking-[0.2em] text-gray-400 mb-6 border-b border-white/10 pb-4"
-                            >
-                                Included at this tier
-                            </h3>
+                            <h2 class={headingClass}>Included at this tier</h2>
                             <ul
                                 id="catalog-model-tier-specs"
                                 class="space-y-3 text-sm text-gray-200 leading-relaxed font-light list-disc pl-4"
                             >
                                 {tiers[0]?.bullets.map((line) => <li>{line}</li>)}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h2 class={headingClass}>Keep Looking</h2>
+                            <ul class="space-y-3 text-sm font-light">
+                                {finished.map((guitar) => (
+                                    <li>
+                                        <a href={`/available/${guitar.id}`} class={linkClass}>{guitar.data.name}</a>
+                                        <span class="text-gray-500">
+                                            {guitar.data.status === "sold" ? "(sold)" : "(available)"}
+                                        </span>
+                                    </li>
+                                ))}
+                                <li><a href="/available" class={linkClass}>All available guitars</a></li>
+                                <li><a href="/gallery" class={linkClass}>Gallery of past builds</a></li>
                             </ul>
                         </div>
                     </div>

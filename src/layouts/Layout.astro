@@ -4,27 +4,46 @@ import { getImage } from "astro:assets";
 import defaultShareImage from "../assets/images/site/home/grifter.jpg";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { SITE_NAME } from "../data/site";
+import { canonicalUrl, pageTitle, serializeJsonLd, type JsonLd } from "../lib/seo";
+import { shareImage } from "../lib/shareImage";
 
 interface Props {
+    /** " | Durrant Guitars" is added. Aim for 50 to 60 characters with it. */
     title: string;
-    description?: string;
+    /** Shown under the title in search results. Aim for 140 to 160 characters. */
+    description: string;
     /** Keep the page out of search results */
     noindex?: boolean;
     /** Photo shown when the page is shared. Defaults to a Grifter. */
     image?: ImageMetadata;
+    /** Describes `image` */
+    imageAlt?: string;
+    ogType?: "website" | "product" | "article";
+    /** schema.org data about the page, built in src/lib/seo.ts */
+    jsonLd?: JsonLd | JsonLd[];
 }
 
 const {
     title,
-    description = "Premium custom guitars handcrafted to your exact specifications.",
+    description,
     noindex = false,
     image,
+    imageAlt = image ? title : "Red Grifter electric guitar by Durrant Guitars",
+    ogType = "website",
+    jsonLd = [],
 } = Astro.props;
 
-const fullTitle = `${title} | Durrant Guitars`;
-const shareImage = image
-    ? await getImage({ src: image, width: Math.min(image.width, 1200), format: "jpg" })
-    : await getImage({ src: defaultShareImage, width: 1200, height: 630, fit: "cover", format: "jpg" });
+const fullTitle = pageTitle(title);
+const canonical = canonicalUrl(Astro.url.pathname, Astro.site!);
+
+async function defaultPreview() {
+    // Astro never enlarges a photo, so asking for more than it has would make the size below wrong
+    const size = { width: Math.min(defaultShareImage.width, 1200), height: 630 };
+    const { src } = await getImage({ src: defaultShareImage, ...size, fit: "cover", format: "jpg" });
+    return { url: new URL(src, Astro.site).href, ...size };
+}
+const preview = image ? await shareImage(image, Astro.site) : await defaultPreview();
 ---
 
 <!doctype html>
@@ -37,15 +56,27 @@ const shareImage = image
         <meta name="description" content={description} />
         {noindex && <meta name="robots" content="noindex" />}
         <title>{fullTitle}</title>
+        <link rel="canonical" href={canonical} />
 
         <!-- Previews for links shared in texts and on social media -->
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Durrant Guitars" />
+        <meta property="og:type" content={ogType} />
+        <meta property="og:site_name" content={SITE_NAME} />
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={description} />
-        <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
-        <meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={preview.url} />
+        <meta property="og:image:width" content={preview.width} />
+        <meta property="og:image:height" content={preview.height} />
+        <meta property="og:image:alt" content={imageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={fullTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={preview.url} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+
+        {[jsonLd].flat().map((data) => (
+            <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
+        ))}
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
